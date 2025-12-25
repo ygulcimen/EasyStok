@@ -1,0 +1,405 @@
+================================================================================
+                        EASYSTOK - PROJECT SUMMARY
+                     Stock Management SaaS Platform
+================================================================================
+
+PROJECT OVERVIEW
+----------------
+EasyStok is a comprehensive B2B SaaS stock management platform designed for
+Turkish e-commerce sellers. It provides centralized inventory management across
+multiple marketplace platforms (Trendyol, Hepsiburada, N11, etc.) with real-time
+synchronization, WhatsApp bot integration, and intelligent stock alerts.
+
+TARGET AUDIENCE
+---------------
+- E-commerce sellers in Turkey
+- Multi-platform marketplace vendors
+- Small to medium businesses managing inventory across channels
+
+================================================================================
+                              TECH STACK
+================================================================================
+
+BACKEND:
+- ASP.NET Core 8.0 Web API
+- Entity Framework Core 8.0 (Code-First)
+- PostgreSQL (Supabase hosted)
+- Hangfire (Background job processing)
+- JWT Authentication
+- BCrypt password hashing
+- Data Protection API (credential encryption)
+
+FRONTEND:
+- React 18 with TypeScript
+- Vite (build tool)
+- Tailwind CSS (styling)
+- Lucide React (icons)
+- Axios (HTTP client)
+- React Router DOM (routing)
+
+INTEGRATIONS:
+- Trendyol Seller API (orders, stock sync)
+- Hepsiburada Merchant API (orders, stock sync)
+- WhatsApp Business API (Meta Graph API)
+- Iyzico Payment Gateway (subscriptions)
+- SMTP Email Service (verification, notifications)
+
+================================================================================
+                           CORE FEATURES
+================================================================================
+
+1. MULTI-PLATFORM STOCK SYNCHRONIZATION
+   - Connect multiple marketplace accounts (Trendyol, Hepsiburada)
+   - Automatic stock sync across all platforms
+   - Safety stock management (reserve inventory)
+   - Product mapping (link local products to platform listings)
+   - Scheduled sync jobs via Hangfire
+
+2. PRODUCT MANAGEMENT
+   - Master SKU system for unified product tracking
+   - Barcode support
+   - Category management
+   - Sale price tracking
+   - Platform-specific product mappings
+
+3. ORDER MANAGEMENT
+   - Centralized order view from all platforms
+   - Order status tracking
+   - Automatic order sync from marketplaces
+   - Order item details with product linking
+   - Revenue analytics
+
+4. WHATSAPP BOT INTEGRATION
+   - Real-time stock queries via WhatsApp
+   - Stock updates through chat commands
+   - Commands: "stok URUN-KODU", "stok URUN-KODU +10", "stoklar", "yardim"
+   - Phone number verification system
+   - Webhook integration with Meta Graph API
+
+5. STOCK ALERTS & NOTIFICATIONS (Uyarilar)
+   - 3-tier severity system (Critical, Warning, Info)
+   - Alert types:
+     * Out of Stock
+     * Low Stock (below safety threshold)
+     * Critical Stock (days until stockout prediction)
+     * Slow Moving inventory
+   - Predictive analytics (days until stockout based on sales velocity)
+   - Mark as read / Dismiss functionality
+   - Alert summary dashboard
+
+6. WHATSAPP ALERT NOTIFICATIONS (NEW)
+   - Automatic WhatsApp notifications for stock alerts
+   - User-configurable notification preferences:
+     * Enable/disable WhatsApp notifications
+     * Enable/disable Email notifications
+     * Toggle by severity (Critical, Warning, Info)
+   - Smart notification logic:
+     * Single critical alert = immediate individual notification
+     * Multiple alerts = summary notification
+   - Emoji-formatted messages for easy reading
+
+7. STOCK MOVEMENTS / ACTIVITY LOG (Hareketlerim) (NEW)
+   - Complete audit trail of all stock changes
+   - Tracks: previous stock, new stock, change amount
+   - Source tracking:
+     * "web" - Changes from web panel
+     * "whatsapp" - Changes from WhatsApp bot
+     * "sync" - Platform synchronization
+     * "order" - Order-related deductions
+   - Summary statistics:
+     * Total movements
+     * Total added / removed
+     * Movements by source
+   - Filtering by source type
+   - Pagination support
+   - Notes for each movement
+
+8. USER MANAGEMENT & AUTHENTICATION
+   - Email/password registration with verification
+   - Email verification flow (token-based)
+   - Password reset functionality
+   - JWT-based authentication
+   - Profile management (name, phone, company info)
+   - Tax information (VKN, tax office)
+
+9. SUBSCRIPTION & PAYMENT SYSTEM
+   - 2 subscription plans:
+     * Temel (Basic): 149 TL/month - Core features
+     * Pro: 399 TL/month - Multi-platform + advanced features
+   - 14-day free trial
+   - Iyzico payment integration
+   - Subscription status tracking
+   - Auto-renewal management
+
+10. KVKK & LEGAL COMPLIANCE
+    - KVKK (Turkish GDPR) consent tracking
+    - Terms of service acceptance
+    - Marketing consent (optional)
+    - IP address logging for compliance
+    - Consent timestamps
+
+================================================================================
+                         DATABASE ENTITIES
+================================================================================
+
+Core Entities:
+- User (authentication, profile, notification preferences)
+- Subscription (plan type, status, billing)
+- Product (master inventory)
+- ProductMapping (platform-specific links)
+- PlatformConnection (API credentials, encrypted)
+- Order & OrderItem (marketplace orders)
+- StockAlert (warning system)
+- StockMovement (audit log)
+- SyncLog (synchronization history)
+- AuditLog (general audit trail)
+
+================================================================================
+                          API ENDPOINTS
+================================================================================
+
+Authentication:
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/verify-email
+- POST /api/auth/forgot-password
+- POST /api/auth/reset-password
+- POST /api/auth/resend-verification
+
+User:
+- GET /api/user/profile
+- PUT /api/user/profile
+- POST /api/user/change-password
+- GET /api/user/subscription
+- PUT /api/user/notification-preferences (NEW)
+
+Products:
+- GET /api/products
+- GET /api/products/{id}
+- POST /api/products
+- PUT /api/products/{id}
+- DELETE /api/products/{id}
+- POST /api/products/{id}/mappings
+- POST /api/products/{id}/sync
+
+Platforms:
+- GET /api/platforms
+- POST /api/platforms/connect
+- DELETE /api/platforms/{id}
+- POST /api/platforms/{id}/test
+
+Orders:
+- GET /api/orders
+- GET /api/orders/{id}
+- POST /api/orders/sync
+- GET /api/orders/trendyol/shipment-packages
+- PUT /api/orders/trendyol/shipment-packages/{id}/status
+
+Alerts:
+- GET /api/alerts
+- GET /api/alerts/summary
+- POST /api/alerts/read
+- POST /api/alerts/read-all
+- POST /api/alerts/dismiss
+- POST /api/alerts/generate
+- GET /api/alerts/analytics
+
+Stock Movements (NEW):
+- GET /api/stockmovement
+- GET /api/stockmovement/product/{productId}
+- GET /api/stockmovement/summary
+
+Payment:
+- POST /api/payment/initialize-checkout
+- POST /api/payment/callback
+- GET /api/payment/subscription-status
+- POST /api/payment/cancel
+
+WhatsApp Webhook:
+- GET /api/whatsapp/webhook (verification)
+- POST /api/whatsapp/webhook (message handling)
+
+================================================================================
+                       FRONTEND PAGES
+================================================================================
+
+Public Pages:
+- Landing (/) - Marketing homepage
+- Login (/login)
+- Register (/register)
+- Pricing (/pricing)
+- KVKK (/kvkk) - Privacy policy
+- Terms (/terms) - Terms of service
+- Verify Email (/verify-email)
+
+Protected Pages (require auth + subscription):
+- Dashboard (/dashboard) - Overview & analytics
+- Products (/products) - Inventory management
+- Movements (/movements) - Stock activity log (NEW - Hareketlerim)
+- Orders (/orders) - Order management
+- Alerts (/alerts) - Stock warnings (Uyarilar)
+- Platforms (/platforms) - Marketplace connections
+- Settings (/settings) - User preferences
+  * Profile tab
+  * Company tab
+  * Platforms tab
+  * WhatsApp Bot tab
+  * Notifications tab (NEW - Bildirimler)
+  * Password tab
+- Checkout (/checkout) - Subscription purchase
+- Payment Callback (/payment/callback)
+
+================================================================================
+                      BACKGROUND JOBS (Hangfire)
+================================================================================
+
+- StockSyncJob: Automatic stock synchronization to platforms
+- OrderSyncJob: Pull orders from marketplaces
+- AlertCheckJob: Generate stock alerts for all users
+
+================================================================================
+                     RECENT IMPLEMENTATIONS
+================================================================================
+
+SESSION 1 - WhatsApp Alert Notifications:
+------------------------------------------
+1. Added notification preference fields to User entity:
+   - WhatsAppAlertNotifications
+   - EmailAlertNotifications
+   - NotifyCriticalAlerts
+   - NotifyWarningAlerts
+   - NotifyInfoAlerts
+
+2. Extended WhatsAppService with alert notification methods:
+   - SendAlertNotificationAsync (individual alerts)
+   - SendAlertSummaryAsync (batch notifications)
+   - Smart formatting with severity emojis
+
+3. Integrated notifications into AlertService:
+   - Triggers WhatsApp notifications when new alerts generated
+   - Respects user notification preferences
+
+4. Added Settings > Notifications tab in frontend:
+   - Toggle WhatsApp/Email notifications
+   - Toggle alert severity levels
+   - Clean UI with colored severity indicators
+
+SESSION 2 - Stock Movements (Hareketlerim):
+-------------------------------------------
+1. Created StockMovementController with endpoints:
+   - List all movements with filters
+   - Get movements by product
+   - Get summary statistics
+
+2. Added stock movement logging to ProductService:
+   - Logs when products created with initial stock
+   - Logs when stock updated via web panel
+   - Already existed for WhatsApp updates
+
+3. Created Movements.tsx frontend page:
+   - Summary cards (total, added, removed, by source)
+   - Filter by source type
+   - Paginated table with all movement details
+   - Source icons (web, whatsapp, sync, order)
+
+4. Added navigation and routing:
+   - New sidebar item "Hareketlerim"
+   - Protected route at /movements
+
+================================================================================
+                         PROJECT SCOPE
+================================================================================
+
+CURRENT STATE: MVP+ (Minimum Viable Product with extensions)
+
+COMPLETED FEATURES:
+[x] User authentication & authorization
+[x] Email verification flow
+[x] Subscription & payment system
+[x] Product CRUD operations
+[x] Multi-platform connections (Trendyol, Hepsiburada)
+[x] Automatic stock synchronization
+[x] Order synchronization & management
+[x] WhatsApp bot for stock queries/updates
+[x] Stock alert system with 3-tier severity
+[x] WhatsApp alert notifications
+[x] Stock movement audit log (Hareketlerim)
+[x] User notification preferences
+[x] KVKK compliance
+
+POTENTIAL FUTURE ENHANCEMENTS:
+[ ] N11 marketplace integration
+[ ] Amazon Turkey integration
+[ ] Browser push notifications
+[ ] Bulk stock operations
+[ ] Export to Excel/CSV
+[ ] Advanced analytics dashboard
+[ ] Mobile app (React Native)
+[ ] Multi-language support
+[ ] Team/multi-user accounts
+[ ] API rate limiting
+[ ] Advanced reporting
+
+================================================================================
+                        FILE STRUCTURE
+================================================================================
+
+StockSync/
+├── StokSync.API/                 # ASP.NET Core Web API
+│   ├── Controllers/              # API endpoints
+│   ├── DTOs/                     # Data transfer objects
+│   └── Program.cs                # App configuration
+│
+├── StokSync.Core/                # Domain layer
+│   ├── Entities/                 # Database models
+│   ├── Interfaces/               # Service contracts
+│   ├── Enums/                    # Enumerations
+│   └── DTOs/                     # Shared DTOs
+│
+├── StokSync.Infrastructure/      # Data & services layer
+│   ├── Data/                     # DbContext
+│   ├── Services/                 # Business logic
+│   ├── Jobs/                     # Hangfire jobs
+│   └── Migrations/               # EF Core migrations
+│
+└── stoksync-frontend/            # React frontend
+    ├── src/
+    │   ├── components/           # Reusable components
+    │   ├── pages/                # Page components
+    │   ├── services/             # API client
+    │   └── types/                # TypeScript types
+    └── public/                   # Static assets
+
+================================================================================
+                         RUNNING THE PROJECT
+================================================================================
+
+Backend:
+  cd StokSync.API
+  dotnet run
+  # Runs on http://localhost:5145
+
+Frontend:
+  cd stoksync-frontend
+  npm install
+  npm run dev
+  # Runs on http://localhost:5173
+
+Database:
+  - PostgreSQL hosted on Supabase
+  - Connection string in appsettings.json
+  - Migrations auto-applied on startup
+
+================================================================================
+                            NOTES
+================================================================================
+
+- All platform credentials are encrypted using Data Protection API
+- WhatsApp integration requires Meta Business account setup
+- Iyzico requires sandbox/production API keys
+- SMTP configured for email sending
+- Hangfire dashboard available at /hangfire (dev only)
+
+================================================================================
+                     Document Created: December 25, 2024
+================================================================================

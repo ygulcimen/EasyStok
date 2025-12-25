@@ -1,0 +1,54 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+*.exe
+*.vsidx
+.vs/
+
+# Environment variables (NEVER COMMIT!)
+.env
+*.env
+!.env.example
+appsettings.json
+appsettings.Production.json
+appsettings.Development.json
+!appsettings.Example.json
+
+# Security keys (NEVER COMMIT!)
+*.pfx
+*.key
+*.pem
+*.crt
+
+# Node
+node_modules/
+dist/
+.vite/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log

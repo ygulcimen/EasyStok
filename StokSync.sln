@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StokSync.API", "StokSync.API\StokSync.API.csproj", "{F8D9024D-FD1B-4054-8513-509779EC7D8D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StokSync.Core", "StokSync.Core\StokSync.Core.csproj", "{ECD31649-0BD1-4823-9196-BBE7A81B3B9B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StokSync.Infrastructure", "StokSync.Infrastructure\StokSync.Infrastructure.csproj", "{E38EDA44-DC52-41AA-962D-99F0EA5D5EF6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F8D9024D-FD1B-4054-8513-509779EC7D8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F8D9024D-FD1B-4054-8513-509779EC7D8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F8D9024D-FD1B-4054-8513-509779EC7D8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F8D9024D-FD1B-4054-8513-509779EC7D8D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ECD31649-0BD1-4823-9196-BBE7A81B3B9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ECD31649-0BD1-4823-9196-BBE7A81B3B9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ECD31649-0BD1-4823-9196-BBE7A81B3B9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ECD31649-0BD1-4823-9196-BBE7A81B3B9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E38EDA44-DC52-41AA-962D-99F0EA5D5EF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E38EDA44-DC52-41AA-962D-99F0EA5D5EF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E38EDA44-DC52-41AA-962D-99F0EA5D5EF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E38EDA44-DC52-41AA-962D-99F0EA5D5EF6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

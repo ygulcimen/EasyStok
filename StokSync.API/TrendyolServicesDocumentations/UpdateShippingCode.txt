@@ -1,0 +1,32 @@
+Update Shipping Code (updateTrackingNumber)
+Update Shipping Code (DEPRECATED)
+When this method is called for any package, it is now not through Trendyol's agreement but The status of the shipment made by the supplier on its own agreement. The status of the shipment starts to be questioned and shipped, Delivered information is received and tracked through the integration.
+
+If an order has been cancelled, Get Order Packages service must be used and the Updating Shipping Code must be made to the current package number.
+If the package you are trying to feed with the cargo tracking number is in the status of cancelled, shipped, delivered or if the tracking code has been fed to the relevant package before, you will receive the error "Shipment Update Edilebilir Bir Durumda Değil.".
+The shipping code cannot be used for packages with the status of shipped, delivered.
+If a notification of unsupplied is made to a package whose cargo number has been updated, a new package and cargo code will be created, so it is expected that the cargo code of the new package will be updated again through the integration.
+I will work with my own shipping prices	I will work with Trendyol Contracted Cargo Prices
+Trendyol Cargo Code Must Be Used	Seller Shipping Code Must Be Used	Trendyol Cargo Code Must Be Used
+DHL eCommerce		Aras Kargo
+Sürat Kargo		Horoz Lojistik
+Horoz Lojistik		DHL eCommerce
+PTT Kargo		Sürat Kargo
+Yurtiçi Kargo		Yurtiçi Kargo
+Kolay Gelsin Kargo		PTT Kargo
+Aras Kargo		Kolay Gelsin Kargo
+Borusan Lojistik
+PUT updateTrackingNumber
+PROD
+https://apigw.trendyol.com/integration/order/sellers/{sellerId}/shipment-packages/{packageId}/update-tracking-number
+STAGE
+https://stageapigw.trendyol.com/integration/order/sellers/{sellerId}/shipment-packages/{packageId}/update-tracking-number
+Sample Service Request
+
+{
+  "trackingNumber": "string"
+}
+
+Sample Service Response
+
+HTTP 200

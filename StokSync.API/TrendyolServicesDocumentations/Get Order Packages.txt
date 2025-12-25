@@ -1,0 +1,300 @@
+Get Order Packages (getShipmentPackages)
+Get Order Packages
+You can retrieve information about every order placed by customers, which corresponds to the products you have submitted to the Trendyol system and is in payment control, using this method. After the payment control by the system, the orders are automatically packaged, and order packages are created.
+
+Order Inquiry and Sorting:
+
+You can send a maximum of 1000 requests to this service within one minute.
+Requests to the service will result in a response sorted by PackageLastModifiedDate.
+Querying by package status is possible using a query such as suppliers/{supplierid}/orders?status=Created. The available statuses are: Created, Picking, Invoiced, Shipped, Cancelled, Delivered, UnDelivered, Returned, Repack, UnPacked, UnSupplied.
+When fetching order information, packaging and processes should be performed based on the barcode values sent with createProducts for the respective products.
+You can query orders for the last three months using this service.
+The "merchantSku" field returned by the Order Retrieval service is derived from the "stockCode" field in the Product Creation service and can be verified using the filterProducts service.
+Fields, Data Types, and Character Lengths:
+
+Field lengths and data types within the body may change with the natural increase in the number of orders. It is recommended to configure your system accordingly.
+orderNumber is represents the main order number in the Trendyol system. The corresponding id at the same level represents the created Order Package.
+customerId is a unique value assigned to the Trendyol customer account.
+deliveryAddressType can return as "Shipment" or "CollectionPoint." If it is "CollectionPoint," it is an order for delivery to a collection point.
+orderDate transmitted in Timestamp (milliseconds) format as GMT +3. The createdDate information is transmitted in GMT format. Pay attention to this information when performing the conversion.
+fastDeliveryType used for fast delivery information can take values such as "TodayDelivery," "SameDayShipping," "FastDelivery."
+The barcode used for the cargoTrackingNumber value in the Trendyol Seller Panel is in CODE128 format.
+Within the scope of Trendyol Export Partnership, we added the 3pByTrendyol field as a new field to our order package withdrawal service. The field is a boolean field. When the field value is true;
+The micro field will be false.
+Trendyol's company information will be included in the invoiceAddress data and invoices will be issued according to the information here.
+Order Status Informations
+
+Orders with the "Awaiting" status should only be used for inventory-related operations. No other actions should be performed on orders in this status. Currently, necessary data is provided in the service response for orders in this status. Please note that in the future, this data may not be available.When you deliver orders in this status, there might be order cancellation processes, and Trendyol explicitly states that they do not accept responsibility for such cases.
+For canceled orders, you can use the "status=Cancelled,UnSupplied" parameter.
+For split orders, you can use the "status=UnPacked" parameter.
+If one or more items in an order package are canceled, the order package is broken, and a new ID and shipping barcode are generated while keeping the orderNumber the same.
+Accessing Address Information:
+
+You can access the ID values of Turkiye, Azerbaijani and GULF region address fields (city, district, neighborhood) returned by the order package retrieval service from Address Information.
+
+In some cases, address fields in orders from the GULF Region may return empty. Especially if you have controls regarding district information, we kindly request you to remove it.
+
+Country of Origin Information:
+
+For packages generated in micro export orders, it is necessary to add the country of origin information to the invoices. The country of origin information will be returned through the "productOrigin" data under the "lines" field.
+Gold, Fertilizer, and High-Value Orders:
+
+For gold, fertilizer, or orders exceeding 5000₺, the TCKN number is transmitted in the "IdentityNumber" field.
+Corporate Invoiced Orders:
+
+To determine whether an order is corporate, check the "commercial" value in the order data.
+
+If the "commercial" value returns as "true," it indicates that the order is a corporate order.
+
+If the "commercial" value returns as "false," it indicates that the order belongs to an individual customer.
+
+Corporate Invoice Information: If the order belongs to a corporate customer (commercial=true), you can retrieve the following information from the invoiceAddress field:
+
+"company": Name of the company
+
+"taxNumber": Tax number of the company
+
+"taxOffice": Tax office to which the company is affiliated
+
+E-Invoice Registration Check: To check if the corporate customer is registered for e-invoice, use the "eInvoiceAvailable" value in the invoiceAddress field.
+
+If the "eInvoiceAvailable" value is "true," the customer is registered for e-invoice.
+
+If the "eInvoiceAvailable" value is "false," the customer is not registered for e-invoice.
+
+"createdBy" can get the values below:
+
+"order-creation" -> The package is created directly with the coming order
+"cancel" -> The package is created after partial cancellation
+"split" -> The package is created based on the package split
+"transfer" -> Orders that are directed to another seller by Trendyol because the seller who received the order does not have the product.
+GET getShipmentPackages
+If you do not use any parameter in the endpoint below, it returns you maximum one week order instead of all orders. If you use startDate and endDate parameters, the maximum allowable range is two weeks.
+
+PROD
+https://apigw.trendyol.com/integration/order/sellers/{sellerId}/orders
+STAGE
+https://stageapigw.trendyol.com/integration/order/sellers/{sellerId}/orders
+Recommended Endpoint
+
+PROD
+https://apigw.trendyol.com/integration/order/sellers/{sellerId}/orders?status=Created&startDate={startDate}&endDate={endDate}&orderByField=PackageLastModifiedDate&orderByDirection=DESC&size=50
+Service Parameters
+
+Parameter	Parameter Value	Explanation	Type
+startDate		It fetches the next orders from a specific date. Must be sent as Timestamp	long
+endDate		It fetches orders up to the specified date. Must be sent as Timestamp.	long
+page		Only return information on the specified page	int
+size		Specifies the maximum number to list on a page.	int
+supplierId		ID information of the relevant supplier should be sent	long
+orderNumber		Only a specific order number is given to bring that order's information	string
+status	Created, Picking, Invoiced, Shipped, Cancelled, Delivered, UnDelivered, Returned, AtCollectionPoint, UnSupplied	Fetchs the information according to the status of orders.	string
+orderByField	PackageLastModifiedDate	Based on the last update date.	string
+orderByField	CreatedDate	Based on the order creation date.	string
+orderByDirection	ASC	Sorts from old to new.	string
+orderByDirection	DESC	Sorts from new to old.	string
+shipmentPackageIds		Trendyol shipmentPackageIds	long
+Sample Service Response
+
+{
+   "page": 0,
+   "size": 50,
+   "totalPages": 1,
+   "totalElements": 1,
+   "content": [
+       {
+           "shipmentAddress": {
+               "id": 80844024,
+               "firstName": "Trendyol",
+               "lastName": "Customer",
+               "company": "",
+               "address1": "DSM Grup Danışmanlık İletişim ve Satış Tic. A.Ş. Büyükdere Caddesi Noramin İş Merkezi No:237 Kat:B1 ",
+               "address2": "",
+               "addressLines": {
+                   "addressLine1": "xxx",
+                   "addressLine2": "xxx"
+               },
+               "city": " İstanbul ",
+               "cityCode": 34,
+               "district": "Şişli",
+               "districtId": 54,
+               "countyId": 0, //eligible for the cee region
+               "countyName": "XXX", //eligible for the cee region
+               "shortAddress": "xxx", //eligible for the gulf region
+               "stateName": "xxx", //eligible for the gulf region
+               "postalCode": "10D",
+               "countryCode": "TR",
+               "neighborhoodId": 32126,
+               "neighborhood": "Beyazıt Mah",
+               "phone": null,
+               "latitude": "11.111111",
+               "longitude": "22.222222",
+               "fullName": "Trendyol Müşterisi",
+               "fullAddress": "DSM Grup Danışmanlık İletişim ve Satış Tic. A.Ş. Büyükdere Caddesi Noramin İş Merkezi No:237 Kat:B1   Şişli  İstanbul "
+           },
+           "orderNumber": "80869231",
+           "grossAmount": 51.98,
+           "totalDiscount": 25.99,
+           "totalTyDiscount": 0.00,  // if the commercial field is true, it may be return as filled, if it is false it will return as 0.
+           "totalPrice": 25.99,
+           "taxNumber": null,
+           "invoiceAddress": {
+               "id": 80844023,
+               "firstName": "Trendyol",
+               "lastName": "Müşterisi",
+               "company": "",
+               "address1": "DSM Grup Danışmanlık İletişim ve Satış Tic. A.Ş. Büyükdere Caddesi Noramin İş Merkezi No:237 Kat:B1 ",
+               "address2": "",
+               "addressLines": {
+                   "addressLine1": "xxx",
+                   "addressLine2": "xxx"
+               },
+               "city": " İstanbul ",
+               "district": "Şişli",
+               "districtId": 1234,
+               "countyId": 0, //eligible for the cee region
+               "countyName": "XXX", //eligible for the cee region
+               "shortAddress": "xxx", //eligible for the gulf region
+               "stateName": "xxx", //eligible for the gulf region
+               "postalCode": "",
+               "countryCode": "TR",
+               "neighborhoodId": 32126,
+               "neighborhood": "Beyazıt Mah",
+               "phone": null,
+               "latitude": "11.111111",
+               "longitude": "22.222222",
+               "fullName": "Trendyol Müşterisi",
+               "fullAddress": "DSM Grup Danışmanlık İletişim ve Satış Tic. A.Ş. Büyükdere Caddesi Noramin İş Merkezi No:237 Kat:B1   Şişli  İstanbul "
+               "taxOffice": "Company of OMS's Tax Office !'^^%&/()=?_-", // In case there is no corporate invoice (commercial=false), it will not be returned in the body.
+               "taxNumber": "Company of OMS's Tax Number !'^^%&/()=?_-" // In case there is no corporate invoice (commercial=false), it will not be returned in the body.
+           },
+           "customerFirstName": "Trendyol",
+           "customerEmail": "pf+dym24k@trendyolmail.com",
+           "customerId": 99993706,
+           "customerLastName": "Müşterisi",
+           "id": 11650604, ~~ <b> <font color="#FF0000"> shipmentPackageId </font> </b> ~~
+           "cargoTrackingNumber": 7340447182689,
+           "cargoTrackingLink": "https://kargotakip.trendyol.com/?token="
+           "cargoSenderNumber": "733861966410",
+           "cargoProviderName": "Trendyol Express Marketplace"
+           "lines": [
+               {
+                   "quantity": 2,
+                   "salesCampaignId": 201642,
+                   "productSize": " one size",
+                   "merchantSku": "merchantSku",
+                   "productName": "Kadın Çivit Mavi Geometrik Desenli Kapaklı Clutch sku1234 sku1234, one size",
+                   "productCode": 11954798,
+                   "productOrigin": "Tr",
+                   "merchantId": 201,
+                   "amount": 25.99,
+                   "discount": 13.00,
+                   "tyDiscount": 0.00, // if the commercial field is true, it may be return as filled, if it is false it will return as 0.
+                   "discountDetails": [
+                       {
+                       "lineItemPrice": 13.00,
+                       "lineItemDiscount": 12.99,
+                       "lineItemTyDiscount": 0.00 // if the commercial field is true, it may be return as filled, if it is false it will return as 0.
+                       },
+                       {
+                       "lineItemPrice": 12.99,
+                       "lineItemDiscount": 13.00,
+                       "lineItemTyDiscount": 0.00 // if the commercial field is true, it may be return as filled, if it is false it will return as 0.
+                       }
+                   ],
+                   "fastDeliveryOptions": [
+                       {
+                         "type": "SameDayShipping"
+                       },
+                       {
+                          "type": "FastDelivery"
+                       }
+                   ],
+                   "currencyCode": "TRY",
+                   "productColor": "No Color",
+                   "id": 56040534,  ~~ <b> <font color="#FF0000"> orderLineId </font> </b> ~~
+                   "sku": "sku1234",
+                   "vatBaseAmount": 8,
+                   "barcode": "barcode1234",
+                   "orderLineItemStatusName": "ReturnAccepted"
+                   "price": 12.99,
+                   "productCategoryId": 11111,
+                   "laborCost": 11.11,
+                   "commission": 9
+               }
+           ],
+           "orderDate": 1542801149863,
+           "identityNumber": "0000000000000",
+           "currencyCode": "TRY",
+           "packageHistories": [
+               {
+                   "createdDate": 1542790350607,
+                   "status": "Created"
+               },
+               {
+                   "createdDate": 1543789070462,
+                   "status": "Delivered"
+               },
+               {
+                   "createdDate": 1542872460911,
+                   "status": "Picking"
+               },
+               {
+                   "createdDate": 1542953901874,
+                   "status": "Shipped"
+               }
+           ],
+          "shipmentPackageStatus": "ReturnAccepted",
+          "status": "Shipped",
+          "deliveryType": "normal", // will be always returned as "normal"
+          "timeSlotId": 0,
+          "scheduledDeliveryStoreId": "",
+          "estimatedDeliveryStartDate": 1614605119000,
+          "estimatedDeliveryEndDate": 1615296319000,
+          "totalPrice": 469.90,
+          "deliveryAddressType": "Shipment",
+          "agreedDeliveryDate": 1622549842955,   // It is the last day for the order calculated from the deadline specified for the product to be shipped without delay.
+          "agreedDeliveryDateExtendible" : true/false // It is the information whether the seller can have additional time or not.
+          "extendedAgreedDeliveryDate" : 1615296319000,  // It is the new time calculated after the seller requests additional time. If there is no chance to have additional time, it will return null.
+          "agreedDeliveryExtensionStartDate" : 1615296319000,  // the date on which the additional time starts / if the agreedDeliveryDateExtendible is false, it will return null.
+          "agreedDeliveryExtensionEndDate" : 1615296319000, // deadline for additional time / if the agreedDeliveryDateExtendible is false, it will return null.
+          "invoiceLink": ,
+          "fastDelivery": true,
+          "fastDeliveryType":"FastDelivery",  // starting June 2022, this field will be in the body.
+          "originShipmentDate": 1542790350607, // It is the date of transfer of the order to the relevant seller. Since it will be different with the orderDate in the equivalent product processes, this field should be taken as a basis.
+          "lastModifiedDate": 1641210225935, // Last status update date of package.
+          "commercial": true // If there is no corporate invoice it will be return commercial=false
+          "micro": true // When the field value is true, the corresponding order means a micro export order.
+          "giftBoxRequested": true // If the value is true, customer has a gift package request for the relevant order.
+          "etgbNo": "243414X001232", // When micro is true, information will be returned for the etgbNo field.
+          "etgbDate": 1705089600000, // When micro is true, information will be returned for the etgbDate field.
+          "3pByTrendyol": false,
+          "containsDangerousProduct": true, //In micro export orders, if there are any dangerous products in the package, such as batteries, perfume, etc. in the order received by the seller it will return true.
+          "cargoDeci": 0,
+          "isCod": false,
+          "whoPays": 1, // If seller aggrement is seller pays, it will return 1 other wise field will not return.
+          "createdBy": "", // It indicates how the package is created, can be "order-creation", "split", "cancel" or "transfer"
+          "originPackageIds": null, // This field is filled after cancellation or split, and after these operations it gives the packageid of the first package.
+          "hsCode": "1111111" // This field is only eligible for micro orders
+
+       }
+   ]
+}
+
+
+Package Status
+
+Service	Definition
+orderDate	When the customer creates the order on trendyol.com.
+Awaiting	It returns when the payment is waiting the confirm. (You should not take any action until these orders with this status change to "Created" status. You can use this status only for stock updates.)
+Created	When the payment confirm accepted it returns when the order is ready for shipment.
+Picking	It is a status that can be communicated by you. You can forward it when you start collecting the order or when you start preparing the package.
+Invoiced	This is the status that you can forward to us when you make out an invoice.
+Shipped	Orders that move into transport status are specified in this status.
+AtCollectionPoint	The product is at the relevant PUDO delivery point. The customer is expected to go to the PUDO point and pick it up.
+Cancelled	These are cancelled orders. Also includes unsupplied orders.
+UnPacked	Orders that splitted.
+Delivered	Orders that delivered. No status changes can be made after this status.
+UnDelivered	It returns when the order cannot be delivered to the customer.
+Returned	It returns that the order that does not delivered the customer is returned to the supplier. No status changes can be made after this status.
+You can distinguish the cargo company name from the first 3 digits of the number in the "cargoTrackingNumber" field in the response of the order service. You can reach the related values from the table below.
