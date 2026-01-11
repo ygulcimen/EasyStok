@@ -31,48 +31,29 @@ export default function Dashboard() {
       // Load products
       const products = await productsAPI.getAll();
 
-      // Load orders with pagination (get first page with 5 items for recent orders)
-      // Also get stats from backend
-      const ordersResponse = await ordersAPI.getAll(1, 5);
-      const recentOrdersList = ordersResponse.data;
+      // Load orders with stats from backend
+      // Get recent orders (first 5) and also fetch enough orders for the chart
+      const ordersResponse = await ordersAPI.getAll(1, 100);
+      const recentOrdersList = ordersResponse.data.slice(0, 5);
 
-      // For sales chart, we need to fetch more orders (last 100 to cover 30 days)
-      const ordersForChart = await ordersAPI.getAll(1, 100);
-
-      // Calculate today's orders from the chart data
-      const today = new Date().toDateString();
-      const todayOrders = ordersForChart.data.filter(
-        (order) => new Date(order.orderDate).toDateString() === today
-      );
-
-      // Calculate monthly sales from the chart data
-      const currentMonth = new Date().getMonth();
-      const currentYear = new Date().getFullYear();
-      const monthlySales = ordersForChart.data
-        .filter((order) => {
-          const orderDate = new Date(order.orderDate);
-          return (
-            orderDate.getMonth() === currentMonth &&
-            orderDate.getFullYear() === currentYear
-          );
-        })
-        .reduce((sum, order) => sum + order.totalAmount, 0);
+      // Use stats from backend - these are calculated from ALL orders, not just paginated ones
+      const { monthlySales, todayOrdersCount } = ordersResponse;
 
       // Calculate stock alerts (products with low stock)
       const stockAlerts = products.filter(
         (product) => product.masterStock <= product.safetyStock
       ).length;
 
-      // Set stats
+      // Set stats using backend-calculated values
       setStats({
         totalProducts: products.length,
-        todayOrders: todayOrders.length,
+        todayOrders: todayOrdersCount,
         monthlySales: Math.round(monthlySales),
         stockAlerts,
       });
 
-      // Generate sales data for last 30 days
-      const last30Days = generateLast30DaysSalesData(ordersForChart.data);
+      // Generate sales data for last 30 days from the orders we have
+      const last30Days = generateLast30DaysSalesData(ordersResponse.data);
       setSalesData(last30Days);
 
       // Set recent orders

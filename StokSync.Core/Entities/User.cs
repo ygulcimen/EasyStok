@@ -60,16 +60,21 @@ public class User
     public bool MarketingConsent { get; set; } = false;
     public DateTime? MarketingConsentAt { get; set; }
 
-    // WhatsApp Integration
-    [MaxLength(20)]
-    public string? WhatsAppNumber { get; set; }
+    // Telegram Integration
+    public long? TelegramChatId { get; set; }
 
-    public bool WhatsAppVerified { get; set; } = false;
+    [MaxLength(100)]
+    public string? TelegramUsername { get; set; }
 
-    public DateTime? WhatsAppConnectedAt { get; set; }
+    public DateTime? TelegramConnectedAt { get; set; }
+
+    [MaxLength(10)]
+    public string? TelegramLinkCode { get; set; }
+
+    public DateTime? TelegramLinkCodeExpiry { get; set; }
 
     // Notification Preferences
-    public bool WhatsAppAlertNotifications { get; set; } = true;
+    public bool TelegramAlertNotifications { get; set; } = true;
     public bool EmailAlertNotifications { get; set; } = true;
     public bool NotifyCriticalAlerts { get; set; } = true;
     public bool NotifyWarningAlerts { get; set; } = true;
@@ -86,4 +91,5 @@ public class User
     public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     public ICollection<SyncLog> SyncLogs { get; set; } = new List<SyncLog>();
     public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
+    public ICollection<UserRecentProduct> RecentProducts { get; set; } = new List<UserRecentProduct>();
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { platformsAPI } from "../services/api";
 import {
   Link2,
@@ -77,13 +78,13 @@ const AVAILABLE_PLATFORMS = [
     fields: [
       {
         name: "username",
-        label: "Kullanıcı Adı",
+        label: "Kullanıcı Adı (Merchant ID)",
         type: "text",
-        placeholder: "Merchant kullanıcı adınız",
+        placeholder: "Örn: 1d64076f-cae7-4ee5-9307-f1311cf507c1",
       },
       {
         name: "password",
-        label: "Şifre",
+        label: "Şifre (Secret Key)",
         type: "password",
         placeholder: "••••••••••••",
       },
@@ -91,41 +92,15 @@ const AVAILABLE_PLATFORMS = [
         name: "merchantId",
         label: "Merchant ID",
         type: "text",
-        placeholder: "Örn: abc123def456",
+        placeholder: "Örn: 1d64076f-cae7-4ee5-9307-f1311cf507c1",
+      },
+      {
+        name: "userAgent",
+        label: "Developer Username (User-Agent)",
+        type: "text",
+        placeholder: "Örn: erenmotor_dev",
       },
     ],
-  },
-  {
-    id: "n11",
-    name: "N11",
-    description: "Online alışverişin adresi",
-    color: "purple",
-    isAvailable: false,
-    comingSoon: true,
-  },
-  {
-    id: "amazon",
-    name: "Amazon TR",
-    description: "Global e-ticaret devi",
-    color: "yellow",
-    isAvailable: false,
-    comingSoon: true,
-  },
-  {
-    id: "ciceksepeti",
-    name: "Çiçeksepeti",
-    description: "Hediye ve çiçek platformu",
-    color: "pink",
-    isAvailable: false,
-    comingSoon: true,
-  },
-  {
-    id: "gittigidiyor",
-    name: "GittiGidiyor",
-    description: "Alışverişin uğurlu adresi",
-    color: "red",
-    isAvailable: false,
-    comingSoon: true,
   },
 ];
 
@@ -165,8 +140,11 @@ export default function Platforms() {
   const handleTestConnection = async () => {
     setTesting(true);
     try {
+      let response;
+      let data;
+
       if (selectedPlatformId === "trendyol") {
-        const response = await fetch("http://localhost:5145/api/TrendyolIntegration/test-connection", {
+        response = await fetch("http://localhost:5145/api/TrendyolIntegration/test-connection", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -178,28 +156,22 @@ export default function Platforms() {
             supplierId: formData.supplierId,
           }),
         });
-
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Başarılı',
-            text: data.message,
-            background: '#1e293b',
-            color: '#fff',
-            confirmButtonColor: '#22c55e',
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Hata',
-            text: data.error || "Bağlantı testi başarısız",
-            background: '#1e293b',
-            color: '#fff',
-            confirmButtonColor: '#22c55e',
-          });
-        }
+        data = await response.json();
+      } else if (selectedPlatformId === "hepsiburada") {
+        response = await fetch("http://localhost:5145/api/HepsiburadaIntegration/test-connection", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            username: formData.username,
+            password: formData.password,
+            merchantId: formData.merchantId,
+            userAgent: formData.userAgent,
+          }),
+        });
+        data = await response.json();
       } else {
         // For other platforms, use dummy test for now
         await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -207,6 +179,28 @@ export default function Platforms() {
           icon: 'success',
           title: 'Başarılı',
           text: 'Bağlantı testi başarılı! Bilgiler doğru görünüyor.',
+          background: '#1e293b',
+          color: '#fff',
+          confirmButtonColor: '#22c55e',
+        });
+        setTesting(false);
+        return;
+      }
+
+      if (response.ok && data.success) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Başarılı',
+          text: data.message,
+          background: '#1e293b',
+          color: '#fff',
+          confirmButtonColor: '#22c55e',
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Hata',
+          text: data.error || "Bağlantı testi başarısız",
           background: '#1e293b',
           color: '#fff',
           confirmButtonColor: '#22c55e',
@@ -230,6 +224,22 @@ export default function Platforms() {
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const platformName = getSelectedPlatform()?.name || "Platform";
+
+    // Show loading screen
+    Swal.fire({
+      title: 'Bağlanıyor...',
+      html: `<p>${platformName} hesabınıza bağlanılıyor...</p>`,
+      background: '#1e293b',
+      color: '#fff',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+
     try {
       if (selectedPlatformId === "trendyol") {
         await platformsAPI.connect({
@@ -247,6 +257,7 @@ export default function Platforms() {
             username: formData.username || "",
             password: formData.password || "",
             merchantId: formData.merchantId || "",
+            userAgent: formData.userAgent || "",
           },
         });
       }
@@ -254,10 +265,11 @@ export default function Platforms() {
       setShowModal(false);
       setFormData({});
       await loadPlatforms();
+
       Swal.fire({
         icon: 'success',
         title: 'Başarılı',
-        text: `${getSelectedPlatform()?.name} başarıyla bağlandı!`,
+        text: `${platformName} başarıyla bağlandı!`,
         background: '#1e293b',
         color: '#fff',
         confirmButtonColor: '#22c55e',
@@ -276,6 +288,10 @@ export default function Platforms() {
   };
 
   const handleDisconnect = async (id: number) => {
+    // Find the platform name for display
+    const platform = platforms.find(p => p.id === id);
+    const platformName = platform?.platformType || "Platform";
+
     const result = await Swal.fire({
       icon: 'warning',
       title: 'Emin misiniz?',
@@ -290,6 +306,20 @@ export default function Platforms() {
     });
 
     if (!result.isConfirmed) return;
+
+    // Show loading screen
+    Swal.fire({
+      title: 'Bağlantı Kaldırılıyor...',
+      html: `<p>${platformName} bağlantısı kaldırılıyor...</p>`,
+      background: '#1e293b',
+      color: '#fff',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showConfirmButton: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
 
     try {
       await platformsAPI.disconnect(id);
@@ -387,20 +417,6 @@ export default function Platforms() {
             </div>
           </div>
 
-          <div className="group relative bg-white rounded-2xl border border-purple-200/50 p-6 hover:shadow-xl shadow-lg transition-all duration-300 hover:-translate-y-1 overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-500/10 to-transparent rounded-full blur-2xl"></div>
-            <div className="flex items-center justify-between relative z-10">
-              <div>
-                <p className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Yakında</p>
-                <p className="text-3xl font-extrabold text-gray-900 mt-2">
-                  {AVAILABLE_PLATFORMS.filter((p) => p.comingSoon).length}
-                </p>
-              </div>
-              <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform">
-                <Zap className="w-6 h-6 text-white" />
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Connected Platforms */}
@@ -538,11 +554,6 @@ export default function Platforms() {
                         <CheckCircle className="w-4 h-4" />
                         <span className="font-medium">Bağlı ve aktif</span>
                       </div>
-                    ) : platform.comingSoon ? (
-                      <Badge variant="warning">
-                        <Zap className="w-3 h-3 inline mr-1" />
-                        Yakında
-                      </Badge>
                     ) : (
                       <button
                         onClick={() => handleOpenModal(platform.id)}
@@ -559,28 +570,11 @@ export default function Platforms() {
           </div>
         </div>
 
-        {/* Coming Soon Info */}
-        {AVAILABLE_PLATFORMS.some((p) => p.comingSoon) && (
-          <Card className="p-6 border-l-4 border-l-purple-500 bg-purple-50">
-            <div className="flex items-start space-x-3">
-              <Zap className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="text-sm font-medium text-purple-900">
-                  Yeni platformlar yolda!
-                </p>
-                <p className="text-sm text-purple-800 mt-1">
-                  N11, Amazon TR ve daha fazla platform entegrasyonu üzerinde
-                  çalışıyoruz. Hangi platformu görmek istersiniz? Bize bildirin!
-                </p>
-              </div>
-            </div>
-          </Card>
-        )}
       </div>
 
-      {/* MODAL WITH PlatformIcon */}
-      {showModal && selectedPlatform && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[100]">
+      {/* MODAL WITH PlatformIcon - Using Portal to render outside Layout */}
+      {showModal && selectedPlatform && createPortal(
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[9999]">
           <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 flex items-center justify-between">
@@ -853,7 +847,8 @@ export default function Platforms() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </Layout>
   );

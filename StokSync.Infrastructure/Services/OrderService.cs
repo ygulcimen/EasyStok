@@ -71,7 +71,7 @@ public class OrderService : IOrderService
         return (orders, totalCount);
     }
 
-    public async Task<(decimal totalRevenue, int pendingOrdersCount)> GetOrderStatsAsync(int userId)
+    public async Task<(decimal totalRevenue, decimal monthlySales, int todayOrdersCount, int pendingOrdersCount)> GetOrderStatsAsync(int userId)
     {
         var allOrders = await _context.Orders
             .Where(o => o.UserId == userId)
@@ -80,10 +80,21 @@ public class OrderService : IOrderService
         var totalRevenue = allOrders.Sum(o => o.TotalAmount);
         var pendingOrdersCount = allOrders.Count(o => o.Status == OrderStatus.Pending);
 
-        Console.WriteLine($"DEBUG STATS: UserId={userId}, TotalOrders={allOrders.Count}, TotalRevenue={totalRevenue}, PendingOrders={pendingOrdersCount}");
+        // Calculate this month's sales
+        var now = DateTime.UtcNow;
+        var startOfMonth = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var monthlySales = allOrders
+            .Where(o => o.OrderDate >= startOfMonth)
+            .Sum(o => o.TotalAmount);
+
+        // Calculate today's orders count
+        var startOfToday = now.Date;
+        var todayOrdersCount = allOrders.Count(o => o.OrderDate.Date == startOfToday);
+
+        Console.WriteLine($"DEBUG STATS: UserId={userId}, TotalOrders={allOrders.Count}, TotalRevenue={totalRevenue}, MonthlySales={monthlySales}, TodayOrders={todayOrdersCount}, PendingOrders={pendingOrdersCount}");
         Console.WriteLine($"DEBUG STATS: Order statuses: {string.Join(", ", allOrders.GroupBy(o => o.Status).Select(g => $"{g.Key}={g.Count()}"))}");
 
-        return (totalRevenue, pendingOrdersCount);
+        return (totalRevenue, monthlySales, todayOrdersCount, pendingOrdersCount);
     }
 
     public async Task<Order?> GetOrderByIdAsync(int orderId, int userId)
@@ -95,7 +106,7 @@ public class OrderService : IOrderService
             .FirstOrDefaultAsync();
     }
 
-    public async Task<int> SyncOrdersFromAllPlatformsAsync(int userId, DateTime? startDate = null, DateTime? endDate = null)
+    public async Task<int> SyncOrdersFromAllPlatformsAsync(int userId, DateTime? startDate = null, DateTime? endDate = null, bool skipStockProcessing = false)
     {
         var platforms = await _context.PlatformConnections
             .Where(pc => pc.UserId == userId && pc.IsActive)
@@ -105,14 +116,14 @@ public class OrderService : IOrderService
 
         foreach (var platform in platforms)
         {
-            var synced = await SyncOrdersFromPlatformAsync(userId, platform.Id, startDate, endDate);
+            var synced = await SyncOrdersFromPlatformAsync(userId, platform.Id, startDate, endDate, skipStockProcessing);
             totalSynced += synced;
         }
 
         return totalSynced;
     }
 
-    public async Task<int> SyncOrdersFromPlatformAsync(int userId, int platformConnectionId, DateTime? startDate = null, DateTime? endDate = null)
+    public async Task<int> SyncOrdersFromPlatformAsync(int userId, int platformConnectionId, DateTime? startDate = null, DateTime? endDate = null, bool skipStockProcessing = false)
     {
         var platform = await _context.PlatformConnections
             .FirstOrDefaultAsync(pc => pc.Id == platformConnectionId && pc.UserId == userId);
@@ -126,11 +137,11 @@ public class OrderService : IOrderService
         {
             if (platform.PlatformType == PlatformType.Trendyol)
             {
-                syncedCount = await SyncTrendyolOrdersAsync(userId, platform, startDate, endDate);
+                syncedCount = await SyncTrendyolOrdersAsync(userId, platform, startDate, endDate, skipStockProcessing);
             }
             else if (platform.PlatformType == PlatformType.Hepsiburada)
             {
-                syncedCount = await SyncHepsiburadaOrdersAsync(userId, platform, startDate, endDate);
+                syncedCount = await SyncHepsiburadaOrdersAsync(userId, platform, startDate, endDate, skipStockProcessing);
             }
 
             // Update last order fetch time
@@ -140,13 +151,18 @@ public class OrderService : IOrderService
         catch (Exception ex)
         {
             // Log error but don't throw - we want to continue with other platforms
-            Console.WriteLine($"Error syncing orders from {platform.PlatformType}: {ex.Message}");
+            Console.WriteLine($"ERROR syncing orders from {platform.PlatformType}: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+            if (ex.InnerException != null)
+            {
+                Console.WriteLine($"Inner exception: {ex.InnerException.Message}");
+            }
         }
 
         return syncedCount;
     }
 
-    private async Task<int> SyncTrendyolOrdersAsync(int userId, PlatformConnection platform, DateTime? startDate, DateTime? endDate)
+    private async Task<int> SyncTrendyolOrdersAsync(int userId, PlatformConnection platform, DateTime? startDate, DateTime? endDate, bool skipStockProcessing = false)
     {
         // Decrypt credentials
         var apiKey = _dataProtector.Unprotect(platform.AccessToken);
@@ -164,11 +180,11 @@ public class OrderService : IOrderService
 
         if (effectiveStartDate.HasValue && effectiveEndDate.HasValue)
         {
-            Console.WriteLine($"DEBUG: Syncing Trendyol orders from {effectiveStartDate:yyyy-MM-dd} to {effectiveEndDate:yyyy-MM-dd}");
+            Console.WriteLine($"DEBUG: Syncing Trendyol orders from {effectiveStartDate:yyyy-MM-dd} to {effectiveEndDate:yyyy-MM-dd} (skipStockProcessing: {skipStockProcessing})");
         }
         else
         {
-            Console.WriteLine("DEBUG: Syncing ALL Trendyol orders (no date filter)");
+            Console.WriteLine($"DEBUG: Syncing ALL Trendyol orders (no date filter, skipStockProcessing: {skipStockProcessing})");
         }
 
         int syncedCount = 0;
@@ -220,6 +236,8 @@ public class OrderService : IOrderService
                         OrderNumber = trendyolPackage.OrderNumber,
                         OrderDate = DateTimeOffset.FromUnixTimeMilliseconds(trendyolPackage.OrderDate).UtcDateTime,
                         Status = ParseOrderStatus(trendyolPackage.Status),
+                        // If skipStockProcessing is true, mark as Skipped so job won't process it
+                        InternalStatus = skipStockProcessing ? InternalProcessingStatus.Skipped : InternalProcessingStatus.New,
                         TotalAmount = trendyolPackage.TotalPrice,
                         CustomerName = $"{trendyolPackage.CustomerFirstName} {trendyolPackage.CustomerLastName}",
                         CustomerEmail = trendyolPackage.CustomerEmail,
@@ -255,23 +273,32 @@ public class OrderService : IOrderService
         return syncedCount;
     }
 
-    private async Task<int> SyncHepsiburadaOrdersAsync(int userId, PlatformConnection platform, DateTime? startDate, DateTime? endDate)
+    private async Task<int> SyncHepsiburadaOrdersAsync(int userId, PlatformConnection platform, DateTime? startDate, DateTime? endDate, bool skipStockProcessing = false)
     {
-        // Decrypt credentials
-        var credParts = platform.AccessToken?.Split('|') ?? Array.Empty<string>();
+        // Decrypt credentials - support both ::: (new) and | (old) delimiters
+        string[] credParts;
+        if (platform.AccessToken?.Contains(":::") == true)
+        {
+            credParts = platform.AccessToken.Split(new[] { ":::" }, StringSplitOptions.None);
+        }
+        else
+        {
+            credParts = platform.AccessToken?.Split('|') ?? Array.Empty<string>();
+        }
 
-        if (credParts.Length != 2)
+        if (credParts.Length < 2)
             return 0;
 
         var username = _dataProtector.Unprotect(credParts[0]);
         var password = _dataProtector.Unprotect(credParts[1]);
         var merchantId = _dataProtector.Unprotect(platform.RefreshToken ?? "");
+        var userAgent = credParts.Length >= 3 ? _dataProtector.Unprotect(credParts[2]) : "";
 
         // Default to last 30 days for Hepsiburada (required parameter)
         var effectiveStartDate = startDate ?? DateTime.UtcNow.AddDays(-30);
         var effectiveEndDate = endDate ?? DateTime.UtcNow;
 
-        Console.WriteLine($"DEBUG: Syncing Hepsiburada orders from {effectiveStartDate:yyyy-MM-dd} to {effectiveEndDate:yyyy-MM-dd}");
+        Console.WriteLine($"DEBUG: Syncing Hepsiburada orders from {effectiveStartDate:yyyy-MM-dd} to {effectiveEndDate:yyyy-MM-dd} (skipStockProcessing: {skipStockProcessing})");
 
         // Fetch orders from Hepsiburada
         var hepsiburadaOrders = await _hepsiburadaService.GetOrdersAsync(
@@ -279,7 +306,8 @@ public class OrderService : IOrderService
             password,
             merchantId,
             effectiveStartDate,
-            effectiveEndDate
+            effectiveEndDate,
+            userAgent
         );
 
         Console.WriteLine($"DEBUG: Fetched {hepsiburadaOrders.Count} orders from Hepsiburada");
@@ -310,6 +338,8 @@ public class OrderService : IOrderService
                     OrderNumber = hbOrder.OrderNumber,
                     OrderDate = hbOrder.OrderDate,
                     Status = ParseOrderStatus(hbOrder.Status),
+                    // If skipStockProcessing is true, mark as Skipped so job won't process it
+                    InternalStatus = skipStockProcessing ? InternalProcessingStatus.Skipped : InternalProcessingStatus.New,
                     TotalAmount = hbOrder.TotalAmount,
                     CustomerName = hbOrder.Customer.Name,
                     CustomerEmail = hbOrder.Customer.Email,
@@ -341,11 +371,18 @@ public class OrderService : IOrderService
     {
         return status.ToLower() switch
         {
+            // Trendyol statuses
             "pending" or "beklemede" => OrderStatus.Pending,
             "approved" or "onaylandı" or "onaylandi" => OrderStatus.Approved,
             "shipped" or "kargoya verildi" => OrderStatus.Shipped,
             "delivered" or "teslim edildi" => OrderStatus.Delivered,
             "cancelled" or "iptal edildi" or "canceled" => OrderStatus.Cancelled,
+            // Hepsiburada statuses
+            "open" => OrderStatus.Pending,
+            "unpacked" => OrderStatus.Pending,
+            "packaged" => OrderStatus.Approved,
+            "intransit" => OrderStatus.Shipped,
+            "cancelledbymerchant" or "cancelledbycustomer" => OrderStatus.Cancelled,
             _ => OrderStatus.Pending
         };
     }

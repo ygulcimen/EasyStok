@@ -17,6 +17,7 @@ public class HepsiburadaSettings
 {
     public string BaseUrl { get; set; } = string.Empty;
     public string OrdersBaseUrl { get; set; } = string.Empty;
+    public string CatalogBaseUrl { get; set; } = string.Empty;
 }
 
 public class ParasutSettings

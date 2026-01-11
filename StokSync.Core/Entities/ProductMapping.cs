@@ -21,6 +21,16 @@ public class ProductMapping
     [MaxLength(200)]
     public string? PlatformBarcode { get; set; }
 
+    /// <summary>
+    /// Stock amount user wants to allocate to this platform (user-controlled)
+    /// This is what gets pushed to the platform API
+    /// </summary>
+    public int AllocatedStock { get; set; } = 0;
+
+    /// <summary>
+    /// Actual stock on platform (synced from platform API)
+    /// May differ from AllocatedStock due to sales or manual changes on platform
+    /// </summary>
     public int CurrentStockOnPlatform { get; set; } = 0;
 
     public DateTime? LastSyncedAt { get; set; }

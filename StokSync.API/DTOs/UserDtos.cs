@@ -14,7 +14,7 @@ public class UserProfileResponse
     public DateTime CreatedAt { get; set; }
 
     // Notification Preferences
-    public bool WhatsAppAlertNotifications { get; set; }
+    public bool TelegramAlertNotifications { get; set; }
     public bool EmailAlertNotifications { get; set; }
     public bool NotifyCriticalAlerts { get; set; }
     public bool NotifyWarningAlerts { get; set; }
@@ -55,7 +55,7 @@ public class ChangePasswordRequest
 
 public class UpdateNotificationPreferencesRequest
 {
-    public bool WhatsAppAlertNotifications { get; set; }
+    public bool TelegramAlertNotifications { get; set; }
     public bool EmailAlertNotifications { get; set; }
     public bool NotifyCriticalAlerts { get; set; }
     public bool NotifyWarningAlerts { get; set; }

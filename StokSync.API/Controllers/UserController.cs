@@ -53,7 +53,7 @@ public class UserController : ControllerBase
                 IsEmailVerified = user.IsEmailVerified,
                 CreatedAt = user.CreatedAt,
                 // Notification Preferences
-                WhatsAppAlertNotifications = user.WhatsAppAlertNotifications,
+                TelegramAlertNotifications = user.TelegramAlertNotifications,
                 EmailAlertNotifications = user.EmailAlertNotifications,
                 NotifyCriticalAlerts = user.NotifyCriticalAlerts,
                 NotifyWarningAlerts = user.NotifyWarningAlerts,
@@ -147,7 +147,7 @@ public class UserController : ControllerBase
 
             var success = await _userService.UpdateNotificationPreferencesAsync(
                 userId,
-                request.WhatsAppAlertNotifications,
+                request.TelegramAlertNotifications,
                 request.EmailAlertNotifications,
                 request.NotifyCriticalAlerts,
                 request.NotifyWarningAlerts,
@@ -223,6 +223,93 @@ public class UserController : ControllerBase
             _logger.LogError(ex, "Error upgrading to Pro subscription");
             return StatusCode(500, new { message = "An error occurred" });
         }
+    }
+
+    [HttpGet("telegram/status")]
+    public async Task<IActionResult> GetTelegramStatus()
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _userService.GetUserByIdAsync(userId);
+
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            return Ok(new
+            {
+                isConnected = user.TelegramChatId.HasValue,
+                username = user.TelegramUsername,
+                connectedAt = user.TelegramConnectedAt,
+                linkCode = user.TelegramLinkCode,
+                linkCodeExpiry = user.TelegramLinkCodeExpiry
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting Telegram status");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    [HttpPost("telegram/generate-code")]
+    public async Task<IActionResult> GenerateTelegramLinkCode()
+    {
+        try
+        {
+            var userId = GetUserId();
+            var user = await _userService.GetUserByIdAsync(userId);
+
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            // Generate a random 6-character alphanumeric code
+            var code = GenerateRandomCode(6);
+            var expiry = DateTime.UtcNow.AddMinutes(15); // Code valid for 15 minutes
+
+            await _userService.SetTelegramLinkCodeAsync(userId, code, expiry);
+
+            return Ok(new
+            {
+                linkCode = code,
+                expiresAt = expiry,
+                botUsername = "EasyStok_Bot",
+                deepLink = $"https://t.me/EasyStok_Bot?start={code}"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating Telegram link code");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    [HttpPost("telegram/disconnect")]
+    public async Task<IActionResult> DisconnectTelegram()
+    {
+        try
+        {
+            var userId = GetUserId();
+            await _userService.DisconnectTelegramAsync(userId);
+            return Ok(new { message = "Telegram disconnected successfully" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error disconnecting Telegram");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    private static string GenerateRandomCode(int length)
+    {
+        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        var random = new Random();
+        return new string(Enumerable.Repeat(chars, length)
+            .Select(s => s[random.Next(s.Length)]).ToArray());
     }
 
     [HttpGet("subscription")]

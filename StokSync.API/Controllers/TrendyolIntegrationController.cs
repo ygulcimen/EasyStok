@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using StokSync.API.Services;
 using StokSync.Core.Interfaces;
 using StokSync.Core.Entities;
 using StokSync.Core.Enums;
+using StokSync.Infrastructure.Data;
 
 namespace StokSync.API.Controllers;
 
@@ -15,17 +17,20 @@ public class TrendyolIntegrationController : ControllerBase
     private readonly ITrendyolApiService _trendyolApiService;
     private readonly IPlatformService _platformService;
     private readonly IProductService _productService;
+    private readonly ApplicationDbContext _context;
     private readonly ILogger<TrendyolIntegrationController> _logger;
 
     public TrendyolIntegrationController(
         ITrendyolApiService trendyolApiService,
         IPlatformService platformService,
         IProductService productService,
+        ApplicationDbContext context,
         ILogger<TrendyolIntegrationController> logger)
     {
         _trendyolApiService = trendyolApiService;
         _platformService = platformService;
         _productService = productService;
+        _context = context;
         _logger = logger;
     }
 
@@ -86,7 +91,19 @@ public class TrendyolIntegrationController : ControllerBase
                 credentials["SupplierId"]
             );
 
-            return Ok(new { success = true, products, count = products.Count });
+            // Analyze product statuses
+            var statusBreakdown = new
+            {
+                total = products.Count,
+                approved = products.Count(p => p.Approved && !p.Archived),
+                notApproved = products.Count(p => !p.Approved && !p.Archived),
+                archived = products.Count(p => p.Archived),
+                locked = products.Count(p => p.Locked),
+                withStock = products.Count(p => p.Quantity > 0 && !p.Archived),
+                zeroStock = products.Count(p => p.Quantity == 0 && !p.Archived)
+            };
+
+            return Ok(new { success = true, products, count = products.Count, statusBreakdown });
         }
         catch (Exception ex)
         {
@@ -96,7 +113,7 @@ public class TrendyolIntegrationController : ControllerBase
     }
 
     /// <summary>
-    /// Import products from Trendyol and create product mappings
+    /// Import products from Trendyol and create product mappings (batch optimized)
     /// </summary>
     [HttpPost("{platformConnectionId}/import-products")]
     public async Task<IActionResult> ImportProducts(int platformConnectionId, [FromBody] ImportProductsRequest request)
@@ -118,26 +135,78 @@ public class TrendyolIntegrationController : ControllerBase
                 credentials["SupplierId"]
             );
 
-            int importedCount = 0;
+            // Filter products if selected barcodes provided
+            var productsToImport = trendyolProducts;
             int skippedCount = 0;
-            int mappedCount = 0;
 
-            foreach (var trendyolProduct in trendyolProducts)
+            if (request.SelectedBarcodes != null && request.SelectedBarcodes.Count > 0)
             {
-                // Check if user wants to import only selected products
-                if (request.SelectedBarcodes != null && request.SelectedBarcodes.Count > 0)
+                var selectedSet = new HashSet<string>(request.SelectedBarcodes);
+                productsToImport = trendyolProducts.Where(p => selectedSet.Contains(p.Barcode)).ToList();
+                skippedCount = trendyolProducts.Count - productsToImport.Count;
+            }
+
+            // Get existing products for this user to check for Barcode matches
+            var existingProducts = await _context.Products
+                .Include(p => p.ProductMappings)
+                .Where(p => p.UserId == userId)
+                .ToListAsync();
+
+            // Create lookup by barcode (case-insensitive) - Barcode is the universal identifier across platforms
+            var barcodeToProduct = new Dictionary<string, Product>(StringComparer.OrdinalIgnoreCase);
+            foreach (var product in existingProducts)
+            {
+                if (!string.IsNullOrEmpty(product.Barcode) && !barcodeToProduct.ContainsKey(product.Barcode))
                 {
-                    if (!request.SelectedBarcodes.Contains(trendyolProduct.Barcode))
-                    {
-                        skippedCount++;
-                        continue;
-                    }
+                    barcodeToProduct[product.Barcode] = product;
+                }
+            }
+
+            var now = DateTime.UtcNow;
+            int newProductsCount = 0;
+            int mappingsCreatedCount = 0;
+            var mappingsToCreate = new List<ProductMapping>();
+
+            foreach (var trendyolProduct in productsToImport)
+            {
+                // Check if product already has mapping for this platform
+                var existingMapping = await _context.ProductMappings
+                    .FirstOrDefaultAsync(pm => pm.PlatformConnectionId == platformConnectionId &&
+                                              (pm.PlatformProductId == trendyolProduct.Barcode ||
+                                               pm.PlatformBarcode == trendyolProduct.Barcode));
+
+                if (existingMapping != null)
+                {
+                    skippedCount++;
+                    continue;
                 }
 
-                // Check if product already exists in our system
-                var existingProduct = await _productService.GetProductByBarcodeAsync(trendyolProduct.Barcode, userId);
+                // Try to match to existing product by Barcode (case-insensitive)
+                if (barcodeToProduct.TryGetValue(trendyolProduct.Barcode, out var existingProduct))
+                {
+                    // Update MasterStock to MAX of current and platform stock
+                    if (trendyolProduct.Quantity > existingProduct.MasterStock)
+                    {
+                        existingProduct.MasterStock = trendyolProduct.Quantity;
+                        existingProduct.UpdatedAt = now;
+                    }
 
-                if (existingProduct == null)
+                    // Create mapping for existing product (merge)
+                    var mapping = new ProductMapping
+                    {
+                        ProductId = existingProduct.Id,
+                        PlatformConnectionId = platformConnectionId,
+                        PlatformProductId = trendyolProduct.Barcode,
+                        PlatformBarcode = trendyolProduct.Barcode,
+                        AllocatedStock = trendyolProduct.Quantity,
+                        CurrentStockOnPlatform = trendyolProduct.Quantity,
+                        LastSyncedAt = now,
+                        CreatedAt = now
+                    };
+                    mappingsToCreate.Add(mapping);
+                    mappingsCreatedCount++;
+                }
+                else
                 {
                     // Create new product
                     var newProduct = new Product
@@ -146,52 +215,51 @@ public class TrendyolIntegrationController : ControllerBase
                         Name = trendyolProduct.Title,
                         Barcode = trendyolProduct.Barcode,
                         Sku = trendyolProduct.StockCode,
-                        MasterSKU = trendyolProduct.StockCode, // Set MasterSKU to avoid unique constraint violation
+                        MasterSKU = trendyolProduct.Barcode,
                         MasterStock = trendyolProduct.Quantity,
                         SalePrice = trendyolProduct.SalePrice,
-                        CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow
+                        Source = "platform",
+                        CreatedAt = now,
+                        UpdatedAt = now
                     };
 
-                    existingProduct = await _productService.CreateProductAsync(newProduct);
-                    importedCount++;
-                }
+                    _context.Products.Add(newProduct);
+                    await _context.SaveChangesAsync();
 
-                // Create or update product mapping
-                var mapping = await _productService.GetProductMappingAsync(existingProduct.Id, platformConnectionId);
+                    // Add to lookup for future matches in this batch
+                    barcodeToProduct[trendyolProduct.Barcode] = newProduct;
 
-                if (mapping == null)
-                {
-                    mapping = new ProductMapping
+                    // Create mapping for new product
+                    var mapping = new ProductMapping
                     {
-                        ProductId = existingProduct.Id,
+                        ProductId = newProduct.Id,
                         PlatformConnectionId = platformConnectionId,
                         PlatformProductId = trendyolProduct.Barcode,
                         PlatformBarcode = trendyolProduct.Barcode,
+                        AllocatedStock = trendyolProduct.Quantity,
                         CurrentStockOnPlatform = trendyolProduct.Quantity,
-                        LastSyncedAt = DateTime.UtcNow,
-                        CreatedAt = DateTime.UtcNow
+                        LastSyncedAt = now,
+                        CreatedAt = now
                     };
+                    mappingsToCreate.Add(mapping);
+                    newProductsCount++;
+                    mappingsCreatedCount++;
+                }
+            }
 
-                    await _productService.CreateProductMappingAsync(mapping);
-                    mappedCount++;
-                }
-                else
-                {
-                    // Update existing mapping
-                    mapping.CurrentStockOnPlatform = trendyolProduct.Quantity;
-                    mapping.LastSyncedAt = DateTime.UtcNow;
-                    await _productService.UpdateProductMappingAsync(mapping);
-                    mappedCount++;
-                }
+            // Batch insert mappings
+            if (mappingsToCreate.Any())
+            {
+                await _productService.CreateProductMappingsBatchAsync(mappingsToCreate);
             }
 
             return Ok(new
             {
                 success = true,
-                message = $"{importedCount} yeni ürün içe aktarıldı, {mappedCount} ürün eşleştirildi",
-                imported = importedCount,
-                mapped = mappedCount,
+                message = $"{newProductsCount} yeni ürün oluşturuldu, {mappingsCreatedCount} eşleşme yapıldı, {skippedCount} atlandı",
+                imported = newProductsCount,
+                newProducts = newProductsCount,
+                mappingsCreated = mappingsCreatedCount,
                 skipped = skippedCount,
                 total = trendyolProducts.Count
             });
@@ -200,6 +268,203 @@ public class TrendyolIntegrationController : ControllerBase
         {
             _logger.LogError(ex, "Error importing products from Trendyol");
             return StatusCode(500, new { success = false, error = "Ürünler içe aktarılırken hata oluştu" });
+        }
+    }
+
+    /// <summary>
+    /// Remove platform mappings for this Trendyol connection (Products are kept as user's inventory)
+    /// </summary>
+    [HttpDelete("{platformConnectionId}/products")]
+    public async Task<IActionResult> DeleteImportedProducts(int platformConnectionId)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var connection = await _platformService.GetConnectionByIdAsync(platformConnectionId, userId);
+
+            if (connection == null || connection.PlatformType != PlatformType.Trendyol)
+            {
+                return NotFound(new { error = "Trendyol bağlantısı bulunamadı" });
+            }
+
+            // Remove only the mappings - Products are user's inventory and should NEVER be deleted
+            var deletedMappings = await _productService.RemoveMappingsByPlatformConnectionAsync(userId, platformConnectionId);
+
+            return Ok(new
+            {
+                success = true,
+                message = $"{deletedMappings} platform eşleşmesi kaldırıldı. Ürünleriniz envanterinizde korundu.",
+                deletedMappings = deletedMappings
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error removing Trendyol product mappings");
+            return StatusCode(500, new { success = false, error = "Platform eşleşmeleri kaldırılırken hata oluştu" });
+        }
+    }
+
+    /// <summary>
+    /// Re-sync products from Trendyol - removes existing mappings and re-imports with merge logic
+    /// </summary>
+    [HttpPost("{platformConnectionId}/resync-products")]
+    public async Task<IActionResult> ResyncProducts(int platformConnectionId)
+    {
+        try
+        {
+            var userId = GetUserId();
+            var connection = await _platformService.GetConnectionByIdAsync(platformConnectionId, userId);
+
+            if (connection == null || connection.PlatformType != PlatformType.Trendyol)
+            {
+                return NotFound(new { error = "Trendyol bağlantısı bulunamadı" });
+            }
+
+            // Step 1: Remove all existing mappings for this platform connection
+            var removedMappings = await _productService.RemoveMappingsByPlatformConnectionAsync(userId, platformConnectionId);
+            _logger.LogInformation($"Removed {removedMappings} existing mappings for platform connection {platformConnectionId}");
+
+            // Step 2: Fetch fresh products from Trendyol
+            var credentials = await _platformService.GetDecryptedCredentialsAsync(connection);
+            var trendyolProducts = await _trendyolApiService.GetProductsAsync(
+                credentials["ApiKey"],
+                credentials["ApiSecret"],
+                credentials["SupplierId"]
+            );
+
+            if (trendyolProducts.Count == 0)
+            {
+                return Ok(new
+                {
+                    success = true,
+                    message = $"{removedMappings} eski eşleşme kaldırıldı. Trendyol'da ürün bulunamadı.",
+                    removedMappings,
+                    newProducts = 0,
+                    mergedProducts = 0,
+                    total = 0
+                });
+            }
+
+            // Step 3: Get existing products for this user
+            var existingProducts = await _context.Products
+                .Where(p => p.UserId == userId)
+                .ToListAsync();
+
+            // Create lookup by barcode (case-insensitive)
+            var barcodeToProduct = new Dictionary<string, Product>(StringComparer.OrdinalIgnoreCase);
+            foreach (var product in existingProducts)
+            {
+                if (!string.IsNullOrEmpty(product.Barcode) && !barcodeToProduct.ContainsKey(product.Barcode))
+                {
+                    barcodeToProduct[product.Barcode] = product;
+                }
+            }
+
+            var now = DateTime.UtcNow;
+            int newProductsCount = 0;
+            int mergedProductsCount = 0;
+            var mappingsToCreate = new List<ProductMapping>();
+
+            foreach (var trendyolProduct in trendyolProducts)
+            {
+                if (string.IsNullOrEmpty(trendyolProduct.Barcode))
+                {
+                    continue; // Skip products without barcode
+                }
+
+                // Try to match to existing product by Barcode
+                if (barcodeToProduct.TryGetValue(trendyolProduct.Barcode, out var existingProduct))
+                {
+                    // Update stock if Trendyol has more
+                    if (trendyolProduct.Quantity > existingProduct.MasterStock)
+                    {
+                        existingProduct.MasterStock = trendyolProduct.Quantity;
+                        existingProduct.UpdatedAt = now;
+                    }
+
+                    // Update price if changed
+                    if (trendyolProduct.SalePrice > 0 && existingProduct.SalePrice != trendyolProduct.SalePrice)
+                    {
+                        existingProduct.SalePrice = trendyolProduct.SalePrice;
+                        existingProduct.UpdatedAt = now;
+                    }
+
+                    // Create mapping for existing product (merge)
+                    mappingsToCreate.Add(new ProductMapping
+                    {
+                        ProductId = existingProduct.Id,
+                        PlatformConnectionId = platformConnectionId,
+                        PlatformProductId = trendyolProduct.Barcode,
+                        PlatformBarcode = trendyolProduct.Barcode,
+                        AllocatedStock = trendyolProduct.Quantity,
+                        CurrentStockOnPlatform = trendyolProduct.Quantity,
+                        LastSyncedAt = now,
+                        CreatedAt = now
+                    });
+                    mergedProductsCount++;
+                }
+                else
+                {
+                    // Create new product
+                    var newProduct = new Product
+                    {
+                        UserId = userId,
+                        Name = trendyolProduct.Title,
+                        Barcode = trendyolProduct.Barcode,
+                        Sku = trendyolProduct.StockCode,
+                        MasterSKU = trendyolProduct.Barcode,
+                        MasterStock = trendyolProduct.Quantity,
+                        SalePrice = trendyolProduct.SalePrice,
+                        Source = "platform",
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    };
+
+                    _context.Products.Add(newProduct);
+                    await _context.SaveChangesAsync();
+
+                    // Add to lookup for future matches
+                    barcodeToProduct[trendyolProduct.Barcode] = newProduct;
+
+                    // Create mapping
+                    mappingsToCreate.Add(new ProductMapping
+                    {
+                        ProductId = newProduct.Id,
+                        PlatformConnectionId = platformConnectionId,
+                        PlatformProductId = trendyolProduct.Barcode,
+                        PlatformBarcode = trendyolProduct.Barcode,
+                        AllocatedStock = trendyolProduct.Quantity,
+                        CurrentStockOnPlatform = trendyolProduct.Quantity,
+                        LastSyncedAt = now,
+                        CreatedAt = now
+                    });
+                    newProductsCount++;
+                }
+            }
+
+            // Batch insert mappings
+            if (mappingsToCreate.Any())
+            {
+                await _productService.CreateProductMappingsBatchAsync(mappingsToCreate);
+            }
+
+            await _context.SaveChangesAsync(); // Save any product updates
+
+            return Ok(new
+            {
+                success = true,
+                message = $"Tekrar senkronize edildi: {mergedProductsCount} ürün eşleştirildi, {newProductsCount} yeni ürün oluşturuldu",
+                removedMappings,
+                newProducts = newProductsCount,
+                mergedProducts = mergedProductsCount,
+                totalMappings = mappingsToCreate.Count,
+                total = trendyolProducts.Count
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error re-syncing products from Trendyol");
+            return StatusCode(500, new { success = false, error = "Ürünler tekrar senkronize edilirken hata oluştu" });
         }
     }
 

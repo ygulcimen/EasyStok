@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { authAPI } from '../services/api';
-import { Package, User, Mail, Lock, Building, Phone, ArrowRight, Check, MessageCircle, Zap, Sparkles, CheckCircle } from 'lucide-react';
+import { Package, User, Mail, Lock, Building, Phone, ArrowRight, Check, Send, Zap, Sparkles, CheckCircle } from 'lucide-react';
 import LegalModal from '../components/ui/LegalModal';
 
 const planDetails: Record<string, { name: string; price: number; icon: typeof Sparkles; gradient: string }> = {
   'temel': { name: 'Temel', price: 149, icon: Sparkles, gradient: 'from-slate-400 to-slate-500' },
-  'pro': { name: 'Pro', price: 399, icon: Zap, gradient: 'from-green-500 to-emerald-600' },
+  'pro': { name: 'Pro', price: 399, icon: Zap, gradient: 'from-blue-500 to-cyan-600' },
 };
 
 export default function Register() {
@@ -74,31 +74,31 @@ export default function Register() {
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-8">
         {/* Background decoration */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-green-500/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
         </div>
 
         <div className="relative z-10 w-full max-w-md">
-          {/* Logo */}
-          <div className="flex items-center justify-center gap-3 mb-12">
-            <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-3 rounded-xl">
+          {/* Logo - Clickable */}
+          <Link to="/" className="flex items-center justify-center gap-3 mb-12 hover:opacity-80 transition-opacity">
+            <div className="bg-gradient-to-br from-blue-500 to-cyan-600 p-3 rounded-xl">
               <Package className="w-8 h-8 text-white" />
             </div>
             <span className="text-3xl font-bold text-white">EasyStok</span>
-          </div>
+          </Link>
 
           {/* Success Card */}
           <div className="bg-slate-900/50 backdrop-blur-sm border border-slate-800 rounded-2xl p-8 text-center">
-            <div className="w-20 h-20 mx-auto mb-6 bg-green-500/20 rounded-full flex items-center justify-center">
-              <CheckCircle className="w-10 h-10 text-green-500" />
+            <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/20 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-10 h-10 text-blue-500" />
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">Kayit Basarili!</h2>
             <p className="text-slate-400 mb-6">
-              <span className="text-green-400 font-medium">{registeredEmail}</span> adresine bir dogrulama e-postasi gonderdik.
+              <span className="text-blue-400 font-medium">{registeredEmail}</span> adresine bir dogrulama e-postasi gonderdik.
             </p>
             <div className="bg-slate-800/50 rounded-xl p-4 mb-6">
               <div className="flex items-center gap-3 text-left">
-                <Mail className="w-6 h-6 text-green-500 flex-shrink-0" />
+                <Mail className="w-6 h-6 text-blue-500 flex-shrink-0" />
                 <div>
                   <p className="text-white font-medium text-sm">E-postanizi kontrol edin</p>
                   <p className="text-slate-400 text-xs">Spam klasorunu de kontrol etmeyi unutmayin</p>
@@ -111,7 +111,7 @@ export default function Register() {
             <div className="space-y-3">
               <Link
                 to="/login"
-                className="block w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all"
+                className="block w-full bg-gradient-to-r from-blue-500 to-cyan-600 text-white py-3 px-6 rounded-xl font-semibold hover:from-blue-600 hover:to-cyan-700 transition-all"
               >
                 Giris Yap
               </Link>
@@ -133,67 +133,67 @@ export default function Register() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
         {/* Background decoration */}
         <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-green-500/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
         </div>
 
         {/* Grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px]"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.03)_1px,transparent_1px)] bg-[size:50px_50px]"></div>
 
         <div className="relative z-10 flex flex-col justify-center px-16">
-          {/* Logo */}
-          <div className="flex items-center gap-3 mb-12">
-            <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-3 rounded-xl">
+          {/* Logo - Clickable */}
+          <Link to="/" className="flex items-center gap-3 mb-12 hover:opacity-80 transition-opacity">
+            <div className="bg-gradient-to-br from-blue-500 to-cyan-600 p-3 rounded-xl">
               <Package className="w-8 h-8 text-white" />
             </div>
             <span className="text-3xl font-bold text-white">EasyStok</span>
-          </div>
+          </Link>
 
           {/* Headline */}
           <h1 className="text-4xl font-bold text-white mb-6 leading-tight">
-            Stok Yönetiminde
+            Stok Yonetiminde
             <br />
-            <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
               Yeni Nesil
             </span>
           </h1>
 
           <p className="text-slate-400 text-lg mb-10 leading-relaxed">
-            Hemen başlayın ve işletmenizi büyütün.
+            Hemen baslayin ve isletmenizi buyutun.
           </p>
 
           {/* Benefits */}
           <div className="space-y-4 mb-10">
             {[
-              'WhatsApp\'tan stok yönetimi',
+              'Telegram\'dan stok yonetimi',
               'Trendyol & Hepsiburada entegrasyonu',
-              'Akıllı stok uyarıları',
-              'Detaylı raporlar',
+              'Akilli stok uyarilari',
+              'Detayli raporlar',
             ].map((benefit, index) => (
               <div key={index} className="flex items-center gap-3">
-                <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center">
-                  <Check className="w-3 h-3 text-green-500" />
+                <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center">
+                  <Check className="w-3 h-3 text-blue-500" />
                 </div>
                 <span className="text-slate-300">{benefit}</span>
               </div>
             ))}
           </div>
 
-          {/* WhatsApp Demo */}
+          {/* Telegram Demo */}
           <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-5 border border-slate-700/50 max-w-sm">
             <div className="flex items-center gap-2 mb-3">
-              <MessageCircle className="w-4 h-4 text-green-500" />
-              <span className="text-slate-400 text-sm">WhatsApp ile hemen başla</span>
+              <Send className="w-4 h-4 text-blue-500" />
+              <span className="text-slate-400 text-sm">Telegram ile hemen basla</span>
             </div>
             <div className="space-y-2">
               <div className="flex justify-end">
-                <div className="bg-green-600 text-white px-3 py-1.5 rounded-xl rounded-tr-md text-sm">
-                  stok URUN-001
+                <div className="bg-blue-600 text-white px-3 py-1.5 rounded-xl rounded-tr-md text-sm">
+                  /stok URUN-001
                 </div>
               </div>
               <div className="flex justify-start">
                 <div className="bg-slate-700 text-white px-3 py-1.5 rounded-xl rounded-tl-md text-sm">
-                  📦 Stok: 45 adet
+                  Stok: 45 adet
                 </div>
               </div>
             </div>
@@ -204,18 +204,18 @@ export default function Register() {
       {/* Right Side - Register Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 overflow-y-auto">
         <div className="w-full max-w-md py-8">
-          {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-            <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-3 rounded-xl">
+          {/* Mobile Logo - Clickable */}
+          <Link to="/" className="lg:hidden flex items-center justify-center gap-3 mb-8 hover:opacity-80 transition-opacity">
+            <div className="bg-gradient-to-br from-blue-500 to-cyan-600 p-3 rounded-xl">
               <Package className="w-8 h-8 text-white" />
             </div>
             <span className="text-3xl font-bold text-white">EasyStok</span>
-          </div>
+          </Link>
 
           {/* Form Header */}
           <div className="mb-6">
-            <h2 className="text-3xl font-bold text-white mb-2">Hesap Oluşturun</h2>
-            <p className="text-slate-400">Seçilen plan ile hemen başlayın</p>
+            <h2 className="text-3xl font-bold text-white mb-2">Hesap Olusturun</h2>
+            <p className="text-slate-400">Secilen plan ile hemen baslayin</p>
           </div>
 
           {/* Selected Plan Display */}
@@ -232,9 +232,9 @@ export default function Register() {
               </div>
               <Link
                 to="/pricing"
-                className="text-sm text-green-500 hover:text-green-400 font-medium"
+                className="text-sm text-blue-500 hover:text-blue-400 font-medium"
               >
-                Değiştir
+                Degistir
               </Link>
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function Register() {
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-sm"
+                    className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                     required
                   />
                 </div>
@@ -274,7 +274,7 @@ export default function Register() {
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleChange}
-                    className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-sm"
+                    className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                     required
                   />
                 </div>
@@ -292,7 +292,7 @@ export default function Register() {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-sm"
+                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                   placeholder="ornek@email.com"
                   required
                 />
@@ -300,7 +300,7 @@ export default function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Şifre</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1.5">Sifre</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Lock className="h-4 w-4 text-slate-500" />
@@ -310,7 +310,7 @@ export default function Register() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-sm"
+                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                   placeholder="En az 6 karakter"
                   required
                 />
@@ -319,7 +319,7 @@ export default function Register() {
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                Telefon <span className="text-slate-500 font-normal">(WhatsApp için önerilir)</span>
+                Telefon <span className="text-slate-500 font-normal">(Opsiyonel)</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -330,7 +330,7 @@ export default function Register() {
                   name="phoneNumber"
                   value={formData.phoneNumber}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-sm"
+                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                   placeholder="+90 5XX XXX XX XX"
                 />
               </div>
@@ -338,7 +338,7 @@ export default function Register() {
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1.5">
-                Şirket Adı <span className="text-slate-500 font-normal">(Opsiyonel)</span>
+                Sirket Adi <span className="text-slate-500 font-normal">(Opsiyonel)</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -349,7 +349,7 @@ export default function Register() {
                   name="companyName"
                   value={formData.companyName}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all text-sm"
+                  className="w-full pl-10 pr-3 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                 />
               </div>
             </div>
@@ -363,15 +363,15 @@ export default function Register() {
                   checked={formData.kvkkConsent}
                   onChange={handleChange}
                   required
-                  className="mt-1 w-4 h-4 text-green-500 bg-slate-800 border-slate-600 rounded focus:ring-green-500 focus:ring-offset-slate-900"
+                  className="mt-1 w-4 h-4 text-blue-500 bg-slate-800 border-slate-600 rounded focus:ring-blue-500 focus:ring-offset-slate-900"
                 />
                 <label className="ml-3 text-sm text-slate-400">
                   <button
                     type="button"
                     onClick={() => setModalType('kvkk')}
-                    className="font-medium text-green-500 hover:text-green-400"
+                    className="font-medium text-blue-500 hover:text-blue-400"
                   >
-                    KVKK Aydınlatma Metni
+                    KVKK Aydinlatma Metni
                   </button>'ni okudum ve kabul ediyorum.
                   <span className="text-red-400 ml-1">*</span>
                 </label>
@@ -384,16 +384,16 @@ export default function Register() {
                   checked={formData.termsConsent}
                   onChange={handleChange}
                   required
-                  className="mt-1 w-4 h-4 text-green-500 bg-slate-800 border-slate-600 rounded focus:ring-green-500 focus:ring-offset-slate-900"
+                  className="mt-1 w-4 h-4 text-blue-500 bg-slate-800 border-slate-600 rounded focus:ring-blue-500 focus:ring-offset-slate-900"
                 />
                 <label className="ml-3 text-sm text-slate-400">
                   <button
                     type="button"
                     onClick={() => setModalType('terms')}
-                    className="font-medium text-green-500 hover:text-green-400"
+                    className="font-medium text-blue-500 hover:text-blue-400"
                   >
-                    Kullanım Koşulları
-                  </button>'nı okudum ve kabul ediyorum.
+                    Kullanim Kosullari
+                  </button>'ni okudum ve kabul ediyorum.
                   <span className="text-red-400 ml-1">*</span>
                 </label>
               </div>
@@ -404,7 +404,7 @@ export default function Register() {
                   name="marketingConsent"
                   checked={formData.marketingConsent}
                   onChange={handleChange}
-                  className="mt-1 w-4 h-4 text-green-500 bg-slate-800 border-slate-600 rounded focus:ring-green-500 focus:ring-offset-slate-900"
+                  className="mt-1 w-4 h-4 text-blue-500 bg-slate-800 border-slate-600 rounded focus:ring-blue-500 focus:ring-offset-slate-900"
                 />
                 <label className="ml-3 text-sm text-slate-400">
                   Kampanya ve duyurulardan haberdar olmak istiyorum.
@@ -415,18 +415,18 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading || !formData.kvkkConsent || !formData.termsConsent}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3.5 px-6 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 focus:ring-4 focus:ring-green-500/30 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-green-500/20 flex items-center justify-center space-x-2 group"
+              className="w-full bg-gradient-to-r from-blue-500 to-cyan-600 text-white py-3.5 px-6 rounded-xl font-semibold hover:from-blue-600 hover:to-cyan-700 focus:ring-4 focus:ring-blue-500/30 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-2 group"
             >
-              <span>{loading ? 'Kayıt yapılıyor...' : `${currentPlan.name} Plan ile Başla`}</span>
+              <span>{loading ? 'Kayit yapiliyor...' : `${currentPlan.name} Plan ile Basla`}</span>
               {!loading && <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />}
             </button>
           </form>
 
           <div className="mt-6 text-center">
             <p className="text-slate-400">
-              Zaten hesabınız var mı?{' '}
-              <Link to="/login" className="text-green-500 font-semibold hover:text-green-400 transition-colors">
-                Giriş Yap
+              Zaten hesabiniz var mi?{' '}
+              <Link to="/login" className="text-blue-500 font-semibold hover:text-blue-400 transition-colors">
+                Giris Yap
               </Link>
             </p>
           </div>
@@ -436,12 +436,12 @@ export default function Register() {
               to="/pricing"
               className="text-slate-500 hover:text-slate-400 text-sm transition-colors"
             >
-              ← Fiyatlandırma Sayfasına Dön
+              ← Fiyatlandirma Sayfasina Don
             </Link>
           </div>
 
           <p className="text-center text-slate-600 text-sm mt-8">
-            © 2025 EasyStok. Tüm hakları saklıdır.
+            © 2025 EasyStok. Tum haklari saklidir.
           </p>
         </div>
       </div>

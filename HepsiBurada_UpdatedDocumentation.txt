@@ -1,0 +1,1542 @@
+Listeleme Entegrasyonu Test Süreci Adımları
+Hepsiburada entegrasyon işlemlerinizde karşılaşacağınız teknik problemler için incelemeniz gereken dokümana Sıkça Sorulan Sorular sayfasından ulaşabilirsiniz.
+
+Test portalınıza mailde iletilen test portal username, password bilgileri ile Merchant SIT Portal sayfasından giriş yapabilirsiniz.
+
+Development bilgileriniz mailde iletilmiştir. Yetki Basic authentication üzerinden kurulmaktadır. Ek olarak heder alanında user-agent girilerek işlemlerinize başlayabilirsiniz. 
+
+Listeleme entegrasyonu önemli bilgiler sayfamıza göz atmanızı öneririz. Bu sayfada teknik dışında business kurallar ve diğer süreçsel bilgiler yer almaktadır.
+
+Listeleme Entegrasyonu : Listing stok, fiyat, kargoya veriliş süresi, kargo firmaları gibi değerlere güncelleme göndermenizi sağlar. Ek olarak listinglerinizi anlık verileriyle listeleme, listinglerinizi silme, buybox sıranızı listeleme, aktif ve deaftif yapma, kilit kaldırma gibi işlemleride yine bu model üzerinden yapabilirsiniz. Test işlemleriniz için aşağıdaki yapılarda testlerinizi tamamlamanız beklenmektedir.
+
+Test sürecinin tamamlanması için beklenen test adımları:
+
+Listing Bilgilerini Sorgulama : Bu metod satıcıya ait listing bilgilerine ulaşmanıza olanak tanır.
+Listing Envanter Güncelleme : Bu metod satıcıya ait listinglerin stok, fiyat, kargolama süresi ve teslimat profili gibi bilgilerini güncelleyebilmenize olanak tanır. Bu methodu stok ve fiyat değerlerinin dışındaki değerleri güncelleyeceğiniz zaman kullanmanızı öneriyoruz. Eğer sadece stok yada sadece fiyat güncellemeleri yapılacak ise aşağıda iletilen methodların kullanılması çok daha hızlı işlenmesini sağlayacak ve kampanya kısıtlamalarına takılmadan güncelleme işlemlerinizi tamamlamanızı sağlacaktır. (Bazı kampanyalar stok düşürülemez yada fiyat yükseltilemez olarak tanımlanabilir, bu durumda bu method üzerinden kampanya kısıtı dışında bir güncelleme geldiğinde listing güncellenmez hata alır.)
+Listing Envanter Güncelleme Sorgulama : Bu metod listing envanter güncelleme için göndermiş olduğunuz isteklerin başarılı/başarısız durumlarını kontrol etmenize olanak tanır.
+Listing Stok Güncelleme : Bu metod satıcıya ait listinglerin sadece stok bilgilerini güncelleyebilmenize olanak tanır.
+Listing Stok Güncelleme Sorgulama : Bu metod listing stok bilgilerini güncelleme için göndermiş olduğunuz isteklerin başarılı/başarısız durumlarını kontrol etmenize olanak tanır.
+Listing Fiyat Güncelleme : Bu metod satıcıya ait listinglerin sadece fiyat bilgilerini güncelleyebilmenize olanak tanır.
+Listing Fiyat Güncelleme Sorgulama : Bu metod listing fiyat bilgilerini güncelleme için göndermiş olduğunuz isteklerin başarılı/başarısız durumlarını kontrol etmenize olanak tanır.
+Listing Activate : Bu metod satıcıya ait listinglerin stok ve fiyatı giriliyse satışa açmanıza olanak tanır.
+Listing Deactivate : Bu metod satıcıya ait listinglerin satışa kapatılmasına olanak tanır.
+Toplu Kilit Kaldırma : Bu metod satıcıya ait listinglerin güncelleme işlemi sonrası alınan MinLock ve MaxLock uyarılırı sonrasında girilen fiyatlardan dolayı kilitlenen ürünlerin api üzerinden toplu olarak girilen fiyatlarla kilitinin kaldırılması ve satışa açılması işlemi için kullanılmaktadır.
+MinLock: Düşük fiyat sebebiyle kilitlendi. Yapılan fiyat değişimi platform genelindeki fiyat aralıkları dışındadır, ürününüz kilitlenmiştir. Girmiş olduğunuz fiyattan eminseniz ürünün kilidini Envanter ekranından toplu olarak kaldırabilir veya önerilen aralıklarda tekrar fiyat girişi yapabilirsiniz.
+MaxLock: Yüksek fiyat sebebiyle kilitlendi. Yapılan fiyat değişimi platform genelindeki fiyat aralıkları dışındadır, ürününüz kilitlenmiştir. Girmiş olduğunuz fiyattan eminseniz ürünün kilidini Envanter ekranından toplu olarak kaldırabilir veya önerilen aralıklarda tekrar fiyat girişi yapabilirsiniz.
+Not : Canlıda sorun yaşanmaması adına yukarıdaki ilettiğimiz methodların kesinlikle kullanılmasını öneriyoruz. Bunun haricinde ihtiyaçlarınıza göre aşağıdaki methodlarımızı da kullanabilirsiniz. Aşağıda opsiyonel olarak belirttiğimiz methodlarımız hakkında bilgilendirme yapılmıştır.
+
+Diğer(Opsiyonel) methodlar hakkında bilgiler: 
+
+Listing Teslimat Güncelleme : Bu metod satıcıya ait listinglerin kargolama süresi, teslimat profili gibi bilgilerini güncelleyebilmenize olanak tanır.
+Listing Teslimat Güncelleme Sorgulama : Bu metod listing teslimat bilgilerini güncelleme için göndermiş olduğunuz isteklerin başarılı/başarısız durumlarını kontrol etmenize olanak tanır.
+Listing Ek Bilgiler Güncelleme : Bu metod satıcıya ait listinglerin özelleştirilebilir ürün bilgilerini güncelleyebilmenize olanak tanır. 
+Listing Ek Bilgiler Güncelleme Sorgulama : Bu metod listing ek bilgilerini güncelleme için göndermiş olduğunuz isteklerin başarılı/başarısızdurumlarını kontrol etmenize olanak tanır. 
+Listing Tekil Fiyat/Stok Güncelleme : Bu metod tek bir listingin fiyat, stok ve kargolama süresi bilgilerini aynı anda güncelleme olanağı tanır. İşlem durumu direk response içerisinde iletilir.
+Listing Silme : Bu metod satıcıya ait listinglerin silinmesine olanak tanır.
+Buybox Sıralama Sorgulama : Bu metod satıcıya ait listinglerin satış sırasına ulaşmanıza olanak sağlar.
+Test sürecinin tamamlanması için beklenen test adımlarını tamamladığınızda kontrol için bizlere iletmeniz gerekmektedir. Süreci tamamladıktan sonra canlı ortam bilgileriniz için aşağıdaki adımları takip ederek bizlerden canlı ortam bilgilerinizi alabilirsiniz. 
+
+
+Listeleme Entegrasyonu Önemli Bilgiler
+Listeleme Entegrasyon Modelimize ait Dikkat Edilmesi Gereken Önemli Bilgiler yer almaktadır.
+
+👍
+Önemli Bilgi
+
+Bu dokümanda yer alan endpoint url'leri test ortamına aittir. Dokumanda sayfasında test ortam endpointleri test edilebilir. Canlı ortam url'leri endpoint içinde "-sit" ifadesi kaldırılarak oluşturabilirsiniz. Canlı ortam endpoint'ine canlı ortam için verilen User/Password ile istek gönderilebilir.
+
+📘
+Hepsiburada API Authentication Bilgilendirmesi
+
+Mevcuttaki tüm servislerimizin authentication yapısında değişiklik yapılmıştır. Sizlerden servislerimizdeki bu değişikliğin hızla yapılması noktasında desteğinizi rica ederiz.
+
+Entegratöre Servis Anahtarı Ekleme/Görüntüleme işlemleri için hazırladığımız sayfamızı inceleyebilirsiniz.
+
+Komisyon Bilgisi Sorgulama
+Bu metod satıcıya ait listinglerin komisyon bilgisine ulaşmanıza olanak sağlar.
+
+Bir istekde maximum 50 sku sorgu atılabilir.
+Dakikada bir merchant için ortalama 240 istek atılabilir, eğer bu aşılırsa 429 Too many request hatası alınacaktır.
+
+Listing Bilgilerini Çekme
+Satıcının tüm listing bilgilerini çekmek istediğinizde pagination kullanımı zorunludur.
+Test ortamında örnek listingler oluşturduk.Bu örnek listingler ile test işlemlerinizi tamamlayabilirsiniz.​
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Hepsiburadasku ve merchantsku bilgisi ile de satıcı listing bilgisi sorgulayabilirsiniz.
+
+Alan Açıklamaları
+Alan Adı	Açıklama
+HepsiburadaSku
+Listinglerin Hepsiburada tarafındaki uniqueId değeridir.
+MerchantSku
+Listinglerin Merchantlar tarafındaki uniqueId değeridir.
+Price
+Listingin fiyatıdır.
+AvailableStock
+Listingin stok bilgisidir.
+DispatchTime
+Listingin kargoya veriliş süresidir.
+CargoCompany1
+Listingin üzerinde tanımlı olan kargo firmasıdır.
+CargoCompany2
+Listingin üzerinde tanımlı olan kargo firmasıdır.
+CargoCompany3
+Listingin üzerinde tanımlı olan kargo firmasıdır.
+ShippingAddressLabel
+Göndericinin adres satırıdır.
+shippingProfileName
+Sku'nun tanımlı olduğu teslimat profili bilgisidir.
+ClaimAddressLabel
+İade ve talepler için adres satırıdır.
+Pricing.FinalPrice
+İndirim ve kampanyalardan sonra satış fiyatıdır.
+Pricing.StartDate
+Kampanyanın başlama tarihini verir.
+Pricing.EndDate
+Kampanyanın bitiş tarihini verir.
+Pricing.Debtor
+Kampanya tanımlı listingin hangi firma tarafından karşılanacağını isim olarak belirtir.
+Pricing.Amount
+Kampanya tanımlı listingin yüzdelik olarak karşılanacağı
+MaximumPurchasableQuantity
+Listingin bir seferde alınabilecek maximum adet sayısıdır.
+IsSalable
+Listingin satış durumunu belirtir. True: satışta / False: satışta değil.
+CustomizableProperties
+Listingin özelleştirilebilir ürün olduğunu belirtir.
+IsSuspended
+Listingin askı durumunu belirtir. True: Askıda / False: Askıda değil.
+IsLocked
+Listingin kilit durumunu gösterir. True: kilitli / False: kilitli değil.
+LockReasons
+Listingin kilitlenme nedenini belirtir.
+IsFrozen
+Listingin dondurulma durumunu belirtir.
+priceIncreaseDisabled
+Fiyat artışı kapalı
+priceDecreaseDisabled
+Fiyat düşürme kapalı
+stockDecreaseDisabled
+Stok düşürme kapalı
+Hata Durumları
+
+Hata Kodu
+Hata Mesajı
+400
+Bad Request: URL içerisindeki parametreleri kontrol edin.
+401
+Unauthorized: Password (Şifre) hatalı girilmiştir. Lütfen kontrol ediniz.
+404
+Not Found: URL hatalı gönderilmiştir. Lütfen kontrol ediniz.
+405
+Not Allowed: Http Protokol hatası. Lütfen kontrol ediniz.
+500
+Internal Server: Lütfen Ticket ileterek entegrasyon ekibi ile iletişime geçiniz.
+Listing Bilgilerini Güncelleme
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Listing güncelleme için aynı anda POST ettiğiniz devam eden / bekleyen işlemlerin sayısı 5’i geçemez. Limit 5 uyarısına takılmamak için tek seferdeki güncellenen sku adetinizi arttırmanızı öneririz. Tek seferdeki istek içinde maximum 4000 adet sku güncellemesi iletilebilir.
+Eğer bir listing satışa kapatılmak isteniyorsa stok veya fiyat bilgisinin sıfır gönderilmesi yeterlidir.
+Eğer bir listing satışa açılmak isteniyorsa fiyat ve stok bilgisinin sıfırdan farklı bir değer gönderilmesi yeterlidir.
+Listeleme Entegrasyonu, listing bilgilerini güncelleme servislerimizde yeni yapımızda kategori bazlı threshold değerlerine geçiş sağlanmış ve yeni hata mesajları eklenmiştir. Bu yapı ile birlikte fiyat artırma yada düşürme işlemlerinde threshold değerlerinin dışında bir fiyat güncellemesi yapılırsa ilgili sku kilitlenecektir. Listinglerinizin kilitlenmesi durumunda aşağıdaki aksiyonlardan birini uygulamanız gerekmektedir.
+Eğer güncellenen fiyatın doğru olduğuna eminseniz ve gerçekten bu fiyattan listingi satışa açmak istiyorsanız kilit kaldırma api ile listingin üzerindeki kiliti kaldırabilir ve listingi girmiş olduğunuz son fiyat üzerinden satışa açabilirsiniz.
+Kilit kaldırma dokümanı : https://developers.hepsiburada.com/hepsiburada/reference/toplu-kilit-kaldırma
+JSON
+
+{
+    "id": "715bae7f-2b90-4e88-9067-uhu7656892123",
+    "status": "Done",
+    "createdAt": "2023-10-02T11:09:16.334Z",
+    "total": 1,
+    "errors": null,
+    "priceValidations": [
+        {
+            "elementNo": 1,
+            "hepsiburadaSku": "HBCV00002LJ9YU",
+            "merchantSku": "TESTTİRİTOSTTOST",
+            "type": "MaxLock",
+            "minPrice": 899.8,
+            "maxPrice": 13767.0,
+            "description": "Yüksek fiyat sebebiyle kilitlendi. Yapılan fiyat değişimi platform genelindeki fiyat aralıkları dışındadır, ürününüz kilitlenmiştir. Girmiş olduğunuz fiyattan eminseniz ürünün kilidini Envanter ekranından toplu olarak kaldırabilir veya önerilen aralıklarda tekrar fiyat girişi yapabilirsiniz."
+        }
+    ]
+}
+
+{
+    "id": "715bae7f-2b90-4e88-9067-uhu7656892456",
+    "status": "Done",
+    "createdAt": "2023-10-02T11:48:59.417Z",
+    "total": 1,
+    "errors": null,
+    "priceValidations": [
+        {
+            "elementNo": 1,
+            "hepsiburadaSku": "HBCV00002LJ9YU",
+            "merchantSku": "TESTTİRİTOSTTOST",
+            "type": "MinLock",
+            "minPrice": 899.8,
+            "maxPrice": 13767.0,
+            "description": "Düşük fiyat sebebiyle kilitlendi. Yapılan fiyat değişimi platform genelindeki fiyat aralıkları dışındadır, ürününüz kilitlenmiştir. Girmiş olduğunuz fiyattan eminseniz ürünün kilidini Envanter ekranından toplu olarak kaldırabilir veya önerilen aralıklarda tekrar fiyat girişi yapabilirsiniz."
+        }
+    ]
+}
+Sadece HepsiJet kargo firmasını seçtiyseniz yanında standart bir kargo firması da seçmeniz gerekmektedir. Standart bir kargo firması seçmediğiniz durumda hata mesajı olarak MissingStandartCargoCompany dönecektir.
+Listing servisinde kargo firması isimleri yazım formatı ve örnek listesi aşagıdaki gibidir; Yurtiçi Kargo Aras Kargo PTT Kargo Borusan Lojistik Horoz Lojistik HepsiJet MNG Kargo Sürat Kargo Ceva Lojistik UPS Mağaza Hesabı
+ShippingProfileName bilgisi merchant panel'den oluşturulan teslimat profillerinin sku'lara tanımlanmasını ifade eder. Tanımlanan teslimat profiline göre siparişlerde kargo firmasıda buna göre oluşacaktır.
+Bilgilerden; ProductName, ShippingProfileName ve MaximumPurchasableQuantity haricindeki tüm bilgilerin gönderilmesi zorunludur.
+Json formatında örnekteki gibi response almak için headers kısmında “key”: “Accept”, “value”: “application/json” formatında gönderilmesi gerekir.
+Xml almak istenirse headers kısmında “key”: “Accept”, “value”: “application/xml” formatında gönderilmesi gerekir.
+Göndermiş olduğunuz istek başarılı bir şekilde iletilmiş ise yukarıdaki şekilde Inventory Upload Id dönecektir, bu inventory upload id bilgisini daha sonra Listing Güncelleme İşlem Kontrolü metodunda kullanacaksınız.
+Göndermiş olduğunuz istek içerisinde eksik alan ile gönderimi yada endpoint isteğinde hata alındıysa Inventory Upload Id dönmeyecektir. Hata bilgisi işlem response’unda dönecektir. Ayrıca detay bilgi istenmesi durumunda response headers kısmındaki “x-correlation-id” değeri ile bu detaylar sorgulanabilir.
+“x-correlation-id” değeri ile son 7 güne kadar istek durumunu kontrol edebiliriz. Bu kontrol için id bilgisi ile satıcı destek panelinden kayıt açılması gerekmektedir.
+price-uploads / stock-uploads body’de HepsiburadaSku bilgisi ve MerchantSku bilgisi tek basina olabilir veya ikiside ayni anda olabilir.
+
+XML olarak body gönderebilmek için örnektir:
+İlgili servise ait örnek XML request ve response body içerikleri aşağıdaki gibidir. http isteğin header kısmında da Content-Tpye=application/xml olarak giriş yapmanız gerekmektedir.
+
+Inventoryupload Örnek XML Body
+Örnek Response
+
+<?xml version="1.0" encoding="utf-8"?>
+<listings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+        <listing>
+            <HepsiburadaSku>HBV00000TWKQJ</HepsiburadaSku>
+            <MerchantSku>HBV00000TWKQJ_TEST</MerchantSku>
+            <ProductName>Brita Intenza + Su Filtresi Kahve Makineleri Için</ProductName>
+            <Price>118,97</Price>
+            <AvailableStock>9</AvailableStock>
+            <DispatchTime>3</DispatchTime>
+            <MaximumPurchasableQuantity>0</MaximumPurchasableQuantity>
+            <ShippingProfileName>MigratedProfile_2020-11-18 13:48:11.408</ShippingProfileName>
+            </listing>
+            <listing>
+            <HepsiburadaSku>HBV00000WNZEH</HepsiburadaSku>
+            <MerchantSku>HBV00000WNZEH_TEST</MerchantSku>
+            <ProductName>Limon İle Zeytin:Kahraman Zeytin- Sesli Kitap</ProductName>
+            <Price>11</Price>
+            <AvailableStock>999</AvailableStock>
+            <DispatchTime>3</DispatchTime>
+            <MaximumPurchasableQuantity>0</MaximumPurchasableQuantity>
+            <ShippingProfileName>MigratedProfile_2020-11-18 13:48:11.408</ShippingProfileName>
+            </listing>
+</listings>
+Alan açıklamaları
+
+Alan Adı	Açıklama
+HepsiburadaSku
+Listinglerin Hepsiburada tarafındaki uniqueId değeridir.
+MerchantSku
+Listinglerin Merchantlar tarafındaki uniqueId değeridir.
+ProductName
+Listingin Hepsiburada.com üzerinde görünen adıdır.
+Price
+Listingin fiyatıdır.
+AvailableStock
+Listingin stok bilgisidir.
+DispatchTime
+Listingin kargoya veriliş süresidir.
+MaximumPurchasableQuantity
+Listingin bir seferde alınabilecek maximum adet sayısıdır.
+Bu değer 0 olarak gönderilirse sınırsız anlamına gelmektedir. 
+CargoCompany1
+Listingin üzerinde tanımlı olan kargo firmasıdır.
+CargoCompany2
+Listingin üzerinde tanımlı olan kargo firmasıdır.
+CargoCompany3
+Listingin üzerinde tanımlı olan kargo firmasıdır.
+Response Uyarı Açıklamaları​
+
+Hata Adı	Açıklama
+ProductNotFound
+Girilen HBSku bilgisi kataloğumuzda yer almıyor ise dönen hatadır.
+MismatchingSkusSpecified
+Girilen HBSku ve MerchantSku bilgileri yanlış eşleştirildiğinde alınan hatadır.
+DuplicateHepsiburadaSkuSpecified
+Yollanılan XML dosyası ya da yüklenen excel dosyasının içerisinde birden fazla HBSku kodu bulunduğu zaman alınan hatadır.
+DuplicateMerchantSkuSpecified
+Yollanılan XML dosyası ya da yüklenen excel dosyasının içerisinde birden fazla MerchantSku kodu bulunduğu zaman alınan hatadır.
+MissingHeaders
+Yollanılan XMl dosyasında tag yada excel dosyasında başlık eksik ise alınan hatadır.
+InvalidPrice
+Fiyat bilgisi decimal dışında bir değer girildiği zaman alınan hatadır. Aynı zamanda fiyat bilgisi nokta ile yazıldığında da dönülmektedir.
+InvalidAvailableStock
+Stok bilgisi tam sayı dışında bir değer girildiği zaman alınan hatadır.
+InvalidDispatchTime
+Kargoya veriliş süresi tam sayı dışında bir değer girildiği zaman alınan hatadır.
+DiscountedListingPriceIncrease
+Kontrol edildiğinde ürün güncelleme işleminde " Girilen Fiyat indirim süresince geçerli değerden daha yüksek " olduğundan hata alınmıştır.
+MerchantAlreadyListedAgainstProduct
+Ürün mükerrer yaratılmış gözükmektedir. Bu yüzden ürünü güncelleyemiyorsunuz. Askıda olan ürünün silinmesi gereklidir.
+ListingDeletedRecently
+Silinmiş yada listingler arasında olmayan sku için güncelleme gönderilemez.
+ListingFrozen
+Kilitli listing için güncelleme yapılamaz.
+MissingStandardCargoCompany
+Listing güncellemede CargoCompany kısmında tanımlanan kargo firması tek basına tanımlanamaz, Tanımlanan kargo firması ile birlikte standart bir kargo firması daha CargoCompany2 alanında tanımlanması gerekir.  Kargo firması bilgisinde HepsiJet, Horoz, Borusan gibi kargolar tek kargo firması olarak gönderildiğinde MissingStandardCargoCompany uyarısı alınır.
+OutOfPriceRange
+Canlı sistemde yanlış fiyatlandırmalara karşı çalışan bir mekanizma bulunmaktadır. Listelenmiş yayındaki fiyatların en düşüğü ve en yükseği hariç diğerlerinin ortalaması alınarak 0 TL – 50 TL arası => %250 50 TL – 100 TL arası => %150 100 TL – 200 TL arası => %120 200 TL – 500 TL arası => %100 500 TL – 2000 TL arası => %90 2000 TL üzeri => %80 maximum fiyat girilebilir. Eğer bu değerin dışında bir değer girilirse outofpricerange hatası alınacaktır.
+restrictedProductBrand
+Bu ürün üzerinde marka kısıtı olduğu gözükmektedir. Bu ürünü satabilmek adına alınması gereken aksiyonlar bulunmaktadır. Kategori yöneticiniz ile iletişime geçerek bu kısıtın nasıl kaldırılacağını görüşebilirsiniz.
+Listing Güncelleme İşlem Kontrolü
+Bu metod listing güncelleme için göndermiş olduğunuz isteklerin başarılı/başarısız durumlarını kontrol etmenize olanak tanır.
+
+Göndermiş olduğunuz request içerisindeki bütün listingler hatasız bir şekilde tamamlandıysa aşağıdaki gibi response içerisinde herhangi bir hata dönmeyecektir.
+Göndermiş olduğunuz request içerisindeki listinglerden hata alan bir satır var ise aşağıdaki gibi error parametresi içerisinde HBSKU, MerchantSku, listing update endpointinde göndermiş olduğunuz request içerisindeki sırası ve hata nedeniyle birlikte response olarak dönecektir.
+
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+Id
+Listing güncelleme işlem kontrolü için gerekli Id değeridir. listing update işleminden sonra response içerisinde dönülür.
+Status
+Gönderilen requestin başarı durumunu belirtir. Done: Tamamlandı / Failed: hata aldı.
+Processed
+Listingin Hepsiburada.com üzerinde görünen adıdır.
+Total
+Listing update işlemi için göndermiş olduğunuz request içerisindeki toplam listing sayısıdır.
+Errors.Error.ElementNo
+Listing update endpointinde göndermiş olduğunuz request içerisindeki sırasını belirtir.
+Errors.Error.HepsiburadaSku
+Hata alan listingin HBSKU değeridir.
+Errors.Error.MerchantSku
+Hata alan listingin MerchantSku değeridir.
+Errors.Error.Errors.string
+Hata alan listingin hata nedenini belirtir.
+Responce Uyarı Açıklamaları
+
+Hata Adı	Açıklama
+ProductNotFound
+Girilen HBSku bilgisi kataloğumuzda yer almıyor ise dönen hatadır.
+MismatchingSkusSpecified
+Girilen HBSku ve MerchantSku bilgileri yanlış eşleştirildiğinde alınan hatadır.
+DuplicateHepsiburadaSkuSpecified
+Yollanılan XML dosyası ya da yüklenen excel dosyasının içerisinde birden fazla HBSku kodu bulunduğu zaman alınan hatadır.
+DuplicateMerchantSkuSpecified
+Yollanılan XML dosyası ya da yüklenen excel dosyasının içerisinde birden fazla MerchantSku kodu bulunduğu zaman alınan hatadır.
+MissingHeaders
+Yollanılan XMl dosyasında tag yada excel dosyasında başlık eksik ise alınan hatadır.
+InvalidPrice
+Fiyat bilgisi decimal dışında bir değer girildiği zaman alınan hatadır. Aynı zamanda fiyat bilgisi nokta ile yazıldığında da dönülmektedir.
+InvalidAvailableStock
+Stok bilgisi tam sayı dışında bir değer girildiği zaman alınan hatadır.
+InvalidDispatchTime
+Kargoya veriliş süresi tam sayı dışında bir değer girildiği zaman alınan hatadır.
+DiscountedListingPriceIncrease
+Kontrol edildiğinde ürün güncelleme işleminde " Girilen Fiyat indirim süresince geçerli değerden daha yüksek " olduğundan hata alınmıştır.
+MerchantAlreadyListedAgainstProduct
+Ürün mükerrer yaratılmış gözükmektedir. Bu yüzden ürünü güncelleyemiyorsunuz. Askıda olan ürünün silinmesi gereklidir.
+ListingDeletedRecently
+Silinmiş yada listingler arasında olmayan sku için güncelleme gönderilemez.
+ListingFrozen
+Kilitli listing için güncelleme yapılamaz.
+MissingStandardCargoCompany
+Listing güncellemede CargoCompany kısmında tanımlanan kargo firması tek basına tanımlanamaz, Tanımlanan kargo firması ile birlikte standart bir kargo firması daha CargoCompany2 alanında tanımlanması gerekir.  Kargo firması bilgisinde HepsiJet, Horoz, Borusan gibi kargolar tek kargo firması olarak gönderildiğinde MissingStandardCargoCompany uyarısı alınır.
+OutOfPriceRange
+Fiyat hatalarına karşı tedbirli olmanız gerekmektedir. Canlı sistemde yanlış fiyatlandırmalara karşı çalışan bir mekanizma bulunmaktadır. Listelenmiş yayındaki fiyatların en düşüğü ve en yükseği hariç diğerlerinin ortalaması alınarak 0 TL – 50 TL arası => %250 50 TL – 100 TL arası => %150 100 TL – 200 TL arası => %120 200 TL – 500 TL arası => %100 500 TL – 2000 TL arası => %90 2000 TL üzeri => %80 maximum fiyat girilebilir. Eğer bu değerin dışında bir değer girilirse outofpricerange hatası alınacaktır.
+restrictedProductBrand
+Bu ürün üzerinde marka kısıtı olduğu gözükmektedir. Bu ürünü satabilmek adına alınması gereken aksiyonlar bulunmaktadır. Kategori yöneticiniz ile iletişime geçerek bu kısıtın nasıl kaldırılacağını görüşebilirsiniz.
+InvalidMaximumPurchasableQuantity
+Geçersiz Maksimum Satın Alınabilir Miktar.
+Listing Silme
+Bu metod satıcıya ait listinglerin silinmesine olanak tanır.
+
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Satışta olan bir listingi silemezsiniz.
+Listing Satışa Açma/Kapatma
+Bu metod satıcıya ait listinglerin satışa açmanıza veya kapatmanıza olanak tanır.
+
+Listingi satışa açabilmek için stok ve fiyat bilgisinin daha önceden girilmiş olması gereklidir. Stok ve fiyat bilgisi 0 olan listingler bu endpoint üzerinden satışa açılamaz.
+Listingi satışa kapatmak için isterseniz stok ve fiyat bilgisini 0 gönderebilir, isterseniz Listing Satışa Açma/Kapatma endpointimizi kullanabilirsiniz.
+
+Buybox Bilgilerini Listeleme
+Bu metod satıcıya ait listinglerin satış sırasını listeleme bilgilerine ulaşmanıza olanak sağlar. Satıcı Listing Bilgilerini Çekme endpoint’inden dönen responce içerisinde IsSalable=true olan sku için buybox sorgusu yapılabilir. Maximum 10 sku’ya kadar aralarına virgül ile ayrıştılarak istek gönderilebilir.
+
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+SKU
+Listinglerin Hepsiburada tarafındaki uniq değeridir.
+Rank
+Listinglerin satış sıralama değeridir.
+Price
+Listingin fiyatıdır.
+Dispatch Time
+Listingin kargoya veriliş süresi
+MerchantRating
+Merchantların mağaza puan değeridir.
+ShippingProfileName Listeleme
+Bu metod merchant üzerinde tanımlı olan teslimat profil isimlerinin listelenmesini sağlar.
+
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+Name
+Teslimat profilinin isim bilgisidir.
+CreatedAt
+Teslimat profilinin oluşturulduğu tarih bilgisidir.
+UpdatedAt
+Teslimat profilinin son güncellendiği tarih bilgisidir
+Id
+Teslimat profilinin unique id bilgisidir
+Toplu Kilit Kaldırma
+Bu metod satıcıya ait listinglerin güncelleme işlemi sonrası alınan MinLock ve MaxLock uyarıları sonrasında girilen fiyatlardan dolayı kilitlenen ürünlerin api üzerinden toplu olarak girilen fiyatlarla kilitinin kaldırılması ve satışa açılması işlemi için kullanılmaktadır.
+
+
+
+KATALOG ENTEGRASYONU
+
+Katalog Ürün Entegrasyonu Test Süreci Adımları
+Hepsiburada entegrasyon işlemlerinizde karşılaşacağınız teknik problemler için incelemeniz gereken dokümana Sıkça Sorulan Sorular sayfasından ulaşabilirsiniz.
+
+Test portalınıza mailde iletilen test portal username, password bilgileri ile Merchant SIT Portal sayfasından giriş yapabilirsiniz.
+
+Development bilgilerinizi mail yoluyla ilettik. Yetki Basic authentication üzerinden kurulmaktadır. Ek olarak heder alanında user-agent girilerek işlemlerinize başlayabilirsiniz. 
+
+Katalog ürün etegrasyonu önemli bilgiler sayfamıza göz atmanızı öneririz. Bu sayfada teknik dışında business kurallar ve diğer süreçsel bilgiler yer almaktadır.
+
+Katalog Ürün Entegrasyonu : Ürün gönderim işlemleriniz için aşağıdaki adımları takip edebilirsiniz. Test işlemlerinde kesin beklenen adımları aşağıda iletiyoruz. Test ortam kategori ağacı ile canlı ortam birebir aynı değildir, bu nedenle canlı ortama geçtikten sonra tekrar kategori ağacını listelemeniz gerekmektedir.
+
+Yeni ürün yaratma süreci : Eğer HB de bulunmayan ürün gönderimi yapılmak isteniyor ise kategori ağacı yapısı ile aşağıdaki adımların takip edilmesi gerekmektedir. 
+Kategori Bilgilerini Alma : Kategoriler çekilerek ürün gönderilecek kategori belirlenir. 
+Kategori Özelliklerini Alma : Belirlenen kategorinin attribute değerleri listelenir. Mandatory : true olanlar kesin gönderilmesi gerekenlerdir. 
+Kategori Özellik Değerlerini Alma : Attribute statüsü enum olanlar listelenir. Eğer enum içerisinde elinizdeki değer yoksa direk olarak kendi değerinizi gönderebilirsiniz. 
+Ürün Bilgisi Gönderme : Yukarıdaki adımlar tamamlanarak json file olarak ürünler oluşturulur ve gönderim işlemi tamamlanır. 
+Ürün Durumu Sorgulama : Ürün gönderimi işleminden sonra sistem bir trackingid değeri oluşturur bu değer ile ürün gönderimi işleminin sonucunu sorgulamanız gerekmektedir. Hata mesajları kontrol edilerek ilgili aksiyonlar alınmalıdır. 
+Eşleşen Statü Onay : Oluşturulan ürünler eğer HB de bulunuyor ise ürün durumu sorguladığınızda eşleşen statüsüne düşecektir. Bu statüdeki ürünleri kontrol ederek eğer sizin gönderdiğiniz ürün ile aynı ürün olduğunu teyit ederseniz bu durumda onay gönderebilirsiniz. Eğer farklı ürün ise red göndermeniz gerekmektedir. Bu methodu test etmek için sadece ilettiğimiz barkodları kullanmanız gerekmektedir. 7541828790114, 7541828790155, 7541828790080.
+Eşleşen Statü Red :Oluşturulan ürünler eğer HB de bulunuyor ise ürün durumu sorguladığınızda eşleşen statüsüne düşecektir. Bu statüdeki ürünleri kontrol ederek eğer sizin gönderdiğiniz ürün ile aynı ürün olduğunu teyit ederseniz bu durumda onay gönderebilirsiniz. Eğer farklı ürün ise red göndermeniz gerekmektedir. Bu methodu test etmek için sadece ilettiğimiz barkodları kullanmanız gerekmektedir. 7541828790114, 7541828790155, 7541828790080.
+Not : Ürün gönderimi işlemi için oluşturulan json file içerisine istediğiniz miktarda ürün girebilirsiniz. Varyantlı ürün oluşturmak için, VaryantGroupID değerinin varyantlanacak ürünler arasında aynı değerde gönderilmesi gerekmektedir. Ek olarak varyantlı ürün oluşturabilmek için kategori özelliklerini alma içerisindeki varyant attribute alanından en az 1 tanesinin dolu gönderilmesi gerekmektedir. Diğer methodlar isteğe bağlı olarak kullanılabilir, aşağıda methodlar ve açıklamaları iletilmiştir. 
+
+Hızlı Ürün Yükleme: Method hızlı ürün yüklenebilmesi adına oluşturulmuştur. Hızlı ürün yükleme ile kategori ağacı yapısı çekilmeden en az bilgi ile ürün gönderimi sağlanabilir. Dikkat edilmesi gereken nokta, bu method ile sadece HB de bulunan ürünler yüklenebilir, HB de bulunan ürünler eşleşen statüsüne düşecektir. HB de bulunmayan ürünler ise işleme alınmayacaktır ve yukarıda bahsedilen yeni ürün yaratma süreci adımlarının takip edilerek gönderim sağlanması gerekmektedir. 
+Hızlı Ürün yükleme : Merchantid, Merchantsku, productname, barcode alanları ile çok az bilgi göndererek ürün HB de varsa eşleşen statüsüne düşürülebilir. 
+Ürün Durumu Sorgulama : Ürün gönderimi işleminden sonra sistem bir trackingid değeri oluşturur bu değer ile ürün gönderimi işleminin sonucunu sorgulamanız gerekmektedir. Hata mesajları kontrol edilerek ilgili aksiyonlar alınmalıdır.
+Eşleşen Statü Onay : Oluşturulan ürünler eğer HB de bulunuyor ise ürün durumu sorguladığınızda eşleşen statüsüne düşecektir. Bu statüdeki ürünleri kontrol ederek eğer sizin gönderdiğiniz ürün ile aynı ürün olduğunu teyit ederseniz bu durumda onay gönderebilirsiniz. Eğer farklı ürün ise red göndermeniz gerekmektedir. Bu methodu test etmek için sadece ilettiğimiz barkodları kullanmanız gerekmektedir. 7541828790114, 7541828790155, 7541828790080.
+Eşleşen Statü Red :Oluşturulan ürünler eğer HB de bulunuyor ise ürün durumu sorguladığınızda eşleşen statüsüne düşecektir. Bu statüdeki ürünleri kontrol ederek eğer sizin gönderdiğiniz ürün ile aynı ürün olduğunu teyit ederseniz bu durumda onay gönderebilirsiniz. Eğer farklı ürün ise red göndermeniz gerekmektedir. Bu methodu test etmek için sadece ilettiğimiz barkodları kullanmanız gerekmektedir. 7541828790114, 7541828790155, 7541828790080.
+Not : Ürün yaratma süreci iki adımlı bir süreçtir ürünler gönderildikten sonra HB de bulunmayan ürünler için Business kontroller başlar ve ürün durumu sorgulama içerisinden “katalog sürecinde” statüsünde dönüş sağlanır. Bu statüdeki ürünler Business ekiplerimiz tarafından kontrol edilir ve hatalı bir durum yoksa listing yaratılmış olur. Listing yaratılan ürünlerin statüsü ürün durumu sorgulama servisinde “Yaratıldı” yada "satışa hazır" olarak dönmektedir. Eğer eksik gönderim yada hatalı gönderim varsa ürün durumu sorgulama servisi içerisinden “eksik bilgi” statüsünde dönüş sağlanır. Bu statüdeki ürünler için hatalı kısımlar revize edilerek tekrar gönderim sağlanması gerekmektedir. 
+
+Diğer(Opsiyonel) methodlar hakkında bilgiler: 
+
+Aksiyon Bekleyen Ürünleri Silme : Bu metod ile katalog entegrasyon ile girişi yapılmış olan ancak herhangi bir nedenden dolayı onaylanmamış, envantere yansımayan ürünleri aksiyon bekleyenlerden silmenize yarar. Katalog sürecinde, yaratıldı, satışa hazır durumdaki ürünler silinemez.
+Aksiyon Bekleyen Ürün Silme İşlem Kontrolü : Bu method ile aksiyon bekleyen ürünleri sildikten sonra başarı durumunu kontrol edebilirsiniz.
+Ürüne Ait Statü Bilgisi Çekme : Bu method ile bir Merchant'a ait ürünlerin tekil şekilde statü bilgilerine listeleyebilirsiniz. 
+Statü Bazlı Ürün Bilgisi Çekme : Bu method ile bir Merchant’a ait bütün ürünlerin toplu şekilde statü bilgileri listeleyebillirsiniz. 
+Mağaza Bazlı Ürün Bilgisi Listeleme : Bu metod ile mağazaların tüm ürünlerinin (ürün özellik değerleriyle birlikte) api üzerinden listeleyebilirsiniz. Bu servisle artık mağazaların entegratör değişikliği yaptığı durumlarda eski çalıştığı entegratörden ürün bilgilerini talep etmesine gerek kalmayacak, Hepsiburada API servisi üzerinden bütün ürün bilgilerini listeleyebilecektir. Bu endpoint firmanın katalog ürün entegrasyonundan yüklenen ürünlerini listelemektedir. Hepsiburada katalogundan envanterde açılanların bilgileri dönülmemektedir.
+Test ortamında gerçekten bir ürün yaratma süreci olmadığı için yukarıdaki adımları başarılı olarak tamamlamak teknik anlamda testin tamamlanması için yeterlidir. Süreci tamamladıktan sonra canlı ortam bilgileriniz için trackingid değerini aşağıdaki adımları takip ederek bizlere iletmeniz gerekmektedir.  
+
+Katalog Önemli Bilgiler
+Katalog Entegrasyon Modelimize ait Dikkat Edilmesi Gereken Önemli Bilgiler yer almaktadır.
+
+👍
+Önemli Bilgi
+
+Bu dokümanda yer alan endpoint url'leri test ortamına aittir. Dokumanda sayfasında test ortam endpointleri test edilebilir. Canlı ortam url'leri endpoint içinde "-sit" ifadesi kaldırılarak oluşturabilirsiniz. Canlı ortam endpoint'ine canlı ortam için verilen User/Password ile istek gönderilebilir.
+
+📘
+Hepsiburada API Authentication Bilgilendirmesi
+
+Mevcuttaki tüm servislerimizin authentication yapısında değişiklik yapılmıştır. Sizlerden servislerimizdeki bu değişikliğin hızla yapılması noktasında desteğinizi rica ederiz.
+
+Entegratöre Servis Anahtarı Ekleme/Görüntüleme işlemleri için hazırladığımız sayfamızı inceleyebilirsiniz.
+
+Kategori Bilgilerini Alma
+Bu metod ile Hepsiburada kategorileri bilgilerini alabilirsiniz.
+
+Kategori bilgisi ürün yaratabilmek için zorunlu bir alan olup, yaratılacak ürünün data modelini belirleyen bir bilgidir. Yaratılacak ürünün özellikleri tamamen kategori bilgisi ile ilişkilidir.
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Url’de “size” 2000’e kadar arttırılabilir. Kategoriler çekilirken leaf: true, status : active , available : true olması gereklidir. Sadece bu değerleri sağlayan kategorilerin altına ürünler açılmaktadır.
+Sadece aktif kategorileri almak için bu endpointi kullanabilirsiniz.
+İstek Limiti: “500 istek/1 saniye” herbir IP başına.
+Response Alan Açıklamaları
+
+Özellik Adı	Data Tipi	Açıklama
+success
+boolean
+true: İstek başarıyla tamamlandı. false: hata.
+code
+integer
+Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version
+integer
+Versiyon bilgisidir.
+message
+string
+Hata mesajları.
+totalElements
+integer
+Toplam eleman sayısı
+totalPages
+integer
+Toplam sayfa sayısı
+number
+integer
+Sayfa Numarası
+numberOfElements
+integer
+-
+first
+boolean
+true: Yanıttaki veriler ilk sayfaya aittir. false: Yanıttaki veriler ilk sayfaya ait değil..
+last
+boolean
+true: Yanıttaki veriler son sayfaya aittir. false: Yanıttaki veriler son sayfaya ait değil.
+data
+[object]
+Yanıt veri seti
+Kategori Veri Modeli
+
+Özellik Adı	Data Tipi	Açıklama
+categoryId
+integer
+İlgili kategorinin ıd bilgisidir.
+name
+string
+İlgili kategorinin adıdır.
+parentCategoryId
+integer
+Parent kategorinin ıd sidir.
+paths
+string
+İlgili kategorinin içerik haritasını verir.
+leaf
+boolean
+Bir kategorinin leaf durumunu iletmektedir. Leaf true: kategoriye ürün açılabilir, leaf false : kategoriye ürün açılamaz.
+status
+string
+İki değeri vardır. "AKTİF" ve "AKTİF DEĞİL". AKTİF: İlgili kategori aktif olarak kullanımdadır. AKTİF DEĞİL: İlgili kategori kullanımda değil.
+available
+boolean
+Bir kategorinin available durumunu iletmektedir. available true: kategoriye ürün açılabilir, available false : kategoriye ürün açılamaz.
+Kategori Özelliklerini Alma
+Bu metod ile Hepsiburada’ daki uç kategorilerin özellik bilgilerini alabilirsiniz. Kategori özellikleri, sadece ‘leaf’ ve ‘available’ değerleri ‘true’ olan kategorilerde mevcuttur.
+
+Cevap Data Tipi Tablosu
+
+Özellik Adı	Data Tipi	Açıklama
+success
+boolean
+true: İstek başarıyla tamamlandı. false: hata.
+code
+integer
+Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version
+integer
+Versiyon bilgisidir.
+message
+string
+Hata mesajları.
+data
+object
+Yanıt veri seti
+Kategori Özellikleri Veri Modeli
+
+Özellik Adı	Data Tipi	Açıklama
+name	string	İlgili özellik değerinin isim bilgisidir.
+id	string	İlgili özellik değerinin ID bilgisidir.
+mandatory	boolean	true: Özellik değeri zorunlu olarak doldurulması gerekmektedir. false: Özellik değeri zorunlu değildir.
+type	string	Bu özellik iki değer alabilir. String: İstenilen freetex olarak girilebilir. Enum: Hepsiburada tarafında liste karşılığı olan özelliklerin girilmesi önceliklidir.
+multiValue	boolean	Bu özellik iki değer alabilir. True: Özellik değeri birden fazla değer alabilir. False: Özellik değeri tek bir değer alabilir.
+Hata Durumları​
+
+HataKodu	Hata Mesajı
+1001
+Kategori leaf değildir.
+1002
+Kategori aktif değildir.
+1003
+Kategori leaf ve aktif bir kategori değildir.
+1004
+CategoryId ile herhangi bir kategori bulunamadı.
+1005
+İlgili categoryId  için herhangi bir kategori ilişkisi bulunamadı: {categoryId}. Lütfen kategori kimliğine göre sistem yöneticisi ile iletişime geçin.
+1006
+Kategori mevcut değildir.
+Özellik Değerini Alma
+Bu metod ile ‘type’ alanı değeri ‘enum’ olan özellikler için kullanılabilecek değerleri alabilirsiniz.
+
+Özellik değerleri, kategori ve kategori özelliği ile ilişkili bir veridir. Bir kategori için renk değerleri; Sarı, Kırmızı, Mavi gelirken farklı bir kategoride aynı kategori özelliği için bu değerler Mavi, Mor, Yeşil gelebilir. Özellik değerlerini alırken value alanının kullanılması gerekir.
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Enum değerler çekilirken pagenation yapısının kullanılması zorunludur.
+Total count bilgisini header içerisinden alabilirsiniz.
+Pagenation limit parametresinin üst limiti 1000 dir.
+Cevap Data Tipi Tablosu
+
+Özellik Adı	Data Tipi	Açıklama
+success
+boolean
+true: İstek başarıyla tamamlandı. false: hata.
+code
+integer
+Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version
+integer
+Versiyon bilgisidir.
+message
+string
+Hata mesajları.
+data
+object
+Yanıt veri seti
+Kategori Özellikleri Veri Modeli​
+
+Özellik Adı	Data Tipi	Açıklama
+id	string	İlgili kategorinin ID değeridir.
+value	string	Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+Hata Durumları
+
+HataKodu	Hata Mesajı
+1001
+Kategori leaf değildir.
+1002
+Kategori aktif değildir.
+1003
+Kategori leaf ve aktif bir kategori değildir.
+1004
+CategoryId ile herhangi bir kategori bulunamadı.
+1005
+İlgili categoryId için herhangi bir kategori ilişkisi bulunamadı: {categoryId}. Lütfen kategori kimliğine göre sistem yöneticisi ile iletişime geçin
+2001
+Özellik enum değer değildir.
+2002
+Bu "attributeId" özelliğine sahip herhangi bir özellik bulunamadı
+Ürün Bilgisi Gönderme
+Bu metod ile; ürün bilgilerini, ürün giriş sürecine dahil olması için Hepsiburada’ ya gönderebilirsiniz.
+
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Ürün bilgiler ile oluşturulan json dosyası form-data olarak .json uzantılı dosya formatında import edilerek yüklenmesi gerekir.
+Ürün bilgileri, JSON formatında dosya halinde, beklenen modelde, bu metod kullanılarak gönderilmelidir.
+Image gönderillirken verdiğiniz image url’i ulaşılabilir durumda olmalıdır, aksi durumda 5 kere denenir ve tekrar aynı ürünü gönderene kadar o görsel içeriye yüklenmez. Yüklenecek resim formatı png ve jpg olabilir. GFT yada farklı formatta olamaz.
+Bir ürünün varyantlı gönderilebilmesi için VaryantGroupID değerinin aynı gönderilmesi yeterlidir. Renk, Beden vb özelliklere göre ayrılan aynı ürünler için bu değerin aynı gönderilmesi gerekmektedir. Varyantsız olan ürünler için ise VaryantGroupID değeri için unique bir ID değeri atanabilir.
+Merchantsku bilgisi girişi yapılırken büyük harf olarak gönderilmelidir ve boşluk bırakılmadan giriş sağlanması gerekir. Küçük harf olarak gönderilen merchantSku bilgisi büyük harfe dönüştürülerek ürün girişte kaydedilmektedir.
+**İstek Dosyası Data Tipleri(JSON File)**
+Özellik Adı	Data Tipi	Açıklama
+categoryId	integer	İlgili ürünün kategoriId sidir.
+merchant	string	İlgili ürünün ait olduğu merchantın merchantId değeridir.
+attributes	Object	İlgili kategoriye ait alınabilecek özellik değerlerinin girileceği alandır.
+merchantSku	string	Satıcı stok kodu
+VaryantGroupID	string	Varyant ürünleri birbiri ile gruplayan Id değeridir. Bu değer ürünlerde aynı gönderilirse HB üzerinde varyantlı bir şekilde gösterilir.
+UrunAdi	string	Ürün Adı
+UrunAciklamasi	string	Ürün Açıklaması
+Barcode	string	EAN13 Ürün barkodu
+Marka	string	Ürün Markası
+GarantiSuresi	integer	Garanti süresi (Aylık)
+kg	string	Ürünün ağırlık bilgisidir. (Desi)
+price	string	Ürünün fiyat bilgisidir.
+stock	string	Ürünün stok bilgisidir.
+Image1, Image2, Image3, Image4, Image5	string	Ürünün görsellerinin iletileceği alandır.
+Video1	string	Ürüne ait video adresinin iletileceği alandır. ( Sadece MP4 format kabul edilmektedir)
+attribute-n	string	Özellik (Renk, Beden, Yaka Tipi etc.)
+Fiyat/Stok Bilgisi Girilerek Gönderilen Ürünlerde Dikkat Edilmesi Gerekenler
+
+Kuruş’lu fiyat girişinde virgül ile ayrılmalı ve virgülden sonra maksimum 2 hane girmelidir. Örneğin; 14,50 gibi
+Girilen fiyat bilgisi eğer listlememe entegrasyonundaki gibi, Canlı sistemde yanlış fiyatlandırmalara karşı çalışan bir mekanizma bulunmaktadır. Listelenmiş yayındaki fiyatların en düşüğü ve en yükseği hariç diğerlerinin ortalaması alınarak; 0 TL – 50 TL arası => %250 50 TL – 100 TL arası => %150 100 TL – 200 TL arası => %120 200 TL – 500 TL arası => %100 500 TL – 2000 TL arası => %90 2000 TL üzeri => %80 maximum fiyat girilebilir. Eğer bu şartların dışında olması durumunda ürün sıfır stok/fiyat ile satışa hazır hale getirilir. Satışa açmak için Fiyat/Stok bilgisinin girilmesi gerekecektir.
+Girilen fiyat/stok formatı hatalı ise “Değer uygun formatta değildir.Listeleme kaydı 0 fiyat 0 stok olarak oluşturulacaktır.” uyarı olarak dönecektir ve ürün fiyat/stok sıfır olarak satışa hazır hale gelecektir.
+Ürün yüklemede girilen fiyat kurallara uygun ise başarılı olarak incelencek statüsüne geçer ve sonrasında girilen Fiyat/Stok bilgisi ile otomatik olarak satışa açılır.
+Girilen Fiyat/Stok ile otomatik satışa açılacağı için girilen Fiyat/Stok bilgilerinin doğru olmasına dikkat edilmesi gerekir.
+**Cevap Data Tipi Tablosu**
+Özellik Adı	Data Tipi	Açıklama
+success	boolean	true: İstek başarıyla tamamlandı. false: hata.
+code	integer	Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version	integer	Versiyon bilgisidir.
+message	string	Hata mesajları.
+data	[block:p	Yanıt veri seti
+trackingId	string	JSON Dosyasında yer alan ürünlerin durumunu takip etmek için kullanılması gereken takip kodudur.
+Hata Kodları
+
+Hata Kodu	Hata Mesajı
+3001
+Dosya içeriği geçersiz.
+3002
+Dosya türü geçersiz
+3003
+Dosya bulunamadı
+Ürün Durumu Sorgulama
+Bu metod ile; ‘trackingId’ bilgisine sahip olduğunuz ürünlerin durumlarını alabilirsiniz.
+
+Cevap Data Tipi Tablosu
+
+Özellik Adı	Data Tipi	Açıklama
+success	boolean	true: İstek başarıyla tamamlandı. false: hata.
+code	integer	Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version	integer	Versiyon bilgisidir.
+message	string	Hata mesajları.
+totalElements	integer	Toplam eleman sayısı
+totalPages	integer	Toplam sayfa sayısı
+number	integer	Sayfa numarası
+numberOfElements	integer	-
+first	boolean	true: Yanıttaki veriler ilk sayfaya aittir. false: Yanıttaki veriler ilk sayfaya ait değil..
+last	boolean	true: Yanıttaki veriler son sayfaya aittir. false: Yanıttaki veriler son sayfaya ait değil.
+data	[block:p	Yanıt veri seti
+itemOrderID	integer	Gönderdiğiniz JSON Dosyasındaki ürün sırasının numarası.
+merchant	string	İlgili ürünün ait olduğu merchantın merchantId değeri
+merchantSku	string	Satıcı stok kodu
+productStatus	string	Ürünün mevcut durum bilgisi
+taskDetails	[block:p	İlgili ürün için varsa görevin detayları.
+taskDetails.reason	string	İlgili ürünün hata nedeni
+taskDetails.url	string	MPOP Task URL
+validationResults	[block:p	İlgili ürünün üzerin bulunan valiadasyonlardan dönen hata bilgisi.
+validationResults.attributeName	string	Validasyon hatası alan özelliğin adı
+validationResults.message	string	Validasyon hatası alan özelliğin açıklaması
+importStatus	string	Dosyanın işleme durumundaki statüsüdür. PROCESSING, SUCCESS, FAILED
+importMessages	[block:p	Hata var ise hata açıklaması.
+importMessages.severity	string	İlgili alan 3 dğer alabilir : INFORMATION, WARNING, ERROR
+importMessages.message	string	İlgili ürünün detaylı durum bilgisi
+hbSku	string	Hepsiburada tarafında unique olarak oluşturulan ürüb kodu
+productName	string	İlgili ürünün adı
+Hata Durumları
+
+Hata Kodu	Hata Mesajı
+4000	Trakıngıd bulunamadı
+Ürün Statüleri ve Açıklamaları
+
+Statü	Açıklama
+Incelenecek	Ürün giriş ekimizin kontrolü için beklenen statüdür.
+Ürün bilgileri eksik	Gönderilen ürünlerin bilgilerinde eksik bulunması durumudur. Eksik olan bilgileri product status servisimizden verilmektedir. Bu bilgilerin tekrar revize edilerek API üzerinden güncelleme gönderilmesi gereklidir.
+Katalog Sürecinde	Gönderilen ürünün, ürün giriş ekibimiz tarafından işleme alındığını belirtir. API üzerinden güncelleme gönderilemez. "message": "Can not update product in matched or in catalog progress status"
+Eşleşen	Gönderilen ürünün, HB katalogunda bulunma durumunda dönülür. Merchantların MPOP portal üzerinden bizim eşleştirdiğimiz ürünleri göz ile kontrol ederek onay yada red vermesi gerekir. Onay yada red sürecinden önce bu statüdeki ürünlere güncelleme gönderilebilir
+Satışa Hazır	Gönderilen ürünün, HB kataloguna eklendiği ve merchanta listing yaratıldığını belirten statüdür. API üzerinden güncelleme gönderilemez
+Görev açılmış	Bu statüde ürün bilgilerinin hatalı olma durumunda dönülmektedir. Apı üzerinden güncelleme gönderilmesi gereklidir
+Ön katalog Eşleşen	Gönderilen ürünün, ürün giriş ekibimiz tarafından işleme alındığını belirtir. API üzerinden güncelleme gönderilemez. "message": "Can not update product in matched or in catalog progress status"
+TrackingId Geçmişini Sorgulama
+
+Bu metod ile, daha önce almış olduğunuz ‘trackingId’ bilgilerini alabilirsiniz.Pagenation yapısı ve sıralama özelliği geliştirilmiştir.
+
+Alan Açıklamaları
+
+Özellik Adı	Data Tipi	Açıklama
+success	boolean	true: İstek başarıyla tamamlandı. false: hata
+code	integer	Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version	integer	Versiyon bilgisidir
+message	string	Hata mesajları
+data	object	Yanıt veri seti
+createdDate	date	İlgili takip kodunun oluşturulma tarihidir.
+trackingId	string	İlgili taki kodunun Id değeridir.
+TrackingId Geçmişini Sorgulama
+Bu metod ile, daha önce almış olduğunuz ‘trackingId’ bilgilerini alabilirsiniz.Pagenation yapısı ve sıralama özelliği geliştirilmiştir.
+
+Alan Açıklamaları
+
+Özellik Adı	Data Tipi	Açıklama
+success	boolean	true: İstek başarıyla tamamlandı. false: hata.
+code	integer	Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version	integer	Versiyon bilgisidir.
+message	string	Hata mesajları
+data	object	Yanıt veri seti
+createdDate	date	İlgili takip kodunun oluşturulma tarihidir.
+trackingId	string	İlgili taki kodunun Id değeridir
+Ürüne Ait Statü Bilgisi Çekme
+Bu method ile bir Merchanta ait ürünlerin statü bilgilerine ulaşabilirsiniz. İstek limiti her bir IP başına “500 istek/1 dakika”
+
+Statü Bazlı Ürün Bilgisi Çekme
+Bu method ile bir Merchanta ait ürünlerin statü bazlı ürün bilgilerine ulaşabilirsiniz.
+
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Merchant ve statü parametresi zorunludur.
+taskStatus parametresi opsiyoneldir, verilmediği durumda false kabul ediyoruz.
+Response’da eğer üründe görev varsa girilmiş tüm yorumları kullanıcı görebilecek. taskStatus=true olunca açık görevi varsa göster false gösterme anlamına geliyor.
+Eşleşen statüsünde Eşleşen ürüne ait tanımlayıcı bilgileri görülebilecektir.
+Size 100 ile sınırlıdır.
+Page değeri 0 ile başlar, arttırarak diğer sayfalara geçiş yapılabilir.
+ProductStatus alabileceği değerler ve açıklamaları
+
+productStatus	Açıklama
+WAITING
+İncelenecek statüde olanları göstermektedir. taskStatus=true parametresi ile açık görevleri ve yorumlarını görebilirsiniz.
+MISSING_INFO
+Eksik Bilgi
+MATCHED
+Satışa Hazır
+PRE_MATCHED
+Eşleşen
+REJECTED
+Reddedilen Eşleşme
+MATCHED_WITH_STAGED
+Ön Katalog Eşleşen
+CREATED
+Yaratıldı
+Cevap Data Tipi Tablosu
+
+Özellik Adı	Data Tipi	Açıklama
+success
+boolean
+true: İstek başarıyla tamamlandı. false: hata.
+code
+integer
+Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version
+integer
+Versiyon bilgisidir.
+message
+string
+Hata mesajları.
+data
+object
+Yanıt veri seti
+Eşleşen Statü Onay/Red
+Eşleşen statü onay/red endpointi ile eşleşen statüdeki ürünlerinize api üzerinden onay ve red işlemi yapılabilmektedir.
+
+Ürün gönderimi işleminden sonra eksik yada hatalı bilgi yoksa gönderilen ürünler iki ana statüye ayrılır.
+Gönderilen ürün Hepsiburada tarafında mevcut ise eşleşen statüsüne düşer.
+Gönderilen ürün Hepsiburada tarafında yoksa İncelenecek statüye düşer.
+Eşleşen durumundaki ürünler için Hepsiburada mevcut ürün bilgilerini size sunar ve sizlerin gönderdiği ürünler ile kontrolünüzün ardından onay/red vermenizi beklemektedir.
+Gönderilen ürünler ve Hepsiburada da mevcut olan ürünlerinizi karşılaştırabilmeniz için statü bazlı ürün bilgisi çekme endointine istek atılarak ürünlerin bilgilerini almanız gerekmektedir.
+Statü bazlı ürün bilgisi çekme endpointinden alınan ürün bilgileri ile(Hbsku, Marka, Resim, Ürün adı) kendi ürün bilgilerinizi karşılaştırarak endpoint üzerinden onay/red vermeniz gerekmektedir.
+Aksiyon Bekleyen Ürün Silme
+Bu metod ile katalog entegrasyon ile girişi yapılmış olan ancak herhangi bir nedenden dolayı onaylanmamış, envantere yansımayan ürünleri aksiyon bekleyenlerden silmenize yarar. Katalog sürecinde, yaratıldı, satışa hazır durumdaki ürünler silinemez.
+
+📘
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+
+Mağaza Bazlı Ürün Bilgisi Listeleme
+Bu metod ile mağazaların tüm ürünlerinin (ürün özellik değerleriyle birlikte) api üzerinden listeleyebilirsiniz. Bu servisle artık mağazaların entegratör değişikliği yaptığı durumlarda eski çalıştığı entegratörden ürün bilgilerini talep etmesine gerek kalmayacak, Hepsiburada API servisi üzerinden bütün ürün bilgilerini listeleyebilecektir.
+
+📘
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Page değeri 0 ile başlar, arttırarak diğer sayfalara geçiş yapılabilir.
+Size 100 ile sınırlıdır.
+Merchantid zorunludur.
+
+Aksiyon Bekleyen Ürün Silme İşlem Kontrolü
+Yukardaki silme isteğinin sonucunu kontrol için trackingid değerini sorgulamanız gerekir.
+
+Gönderilecek Olan Görsellerde Dikkat Edilmesi Gereken Kurallar
+Görselin fonu beyaz veya açık renk olmalıdır.
+Görselde yazı (kargo bedava, aynı gün kargo vb), logo, filigran bulunmamalıdır.
+Görsel grafik çizim şeklinde olmamalıdır.
+Düşük kalitede bulanık görsel kullanılmamalıdır.
+Ürünün ilk görseli çoğu zaman ambalaj içerisinde değil tüm özellikleri ayırt edilebilecek şekilde kutusuz çekilmiş olmalıdır.
+Ürünün görsel içerisinde boyutunu küçültecek derecede birden fazla yön veya açısı tek görselde olmamalıdır.
+Ürün görseli çerçeve içerisinde olmamalıdır.
+Ürün görselin %80 lik kısmını kaplamalıdır.
+Görselde çoğu zaman ürüne dahil olmayan ögeler olmamalıdır (Lifestyle görseller hariç).
+Görseldeki beyaz fon çıkarıldıktan sonra kalan kısmın en az 1 kenarının 250 piksel olması gerekmektedir.
+Görselde ürüne dahil değilse ürünün diğer renkleri ya da desenleri bulunmamalıdır. Sadece satışa sunulan ürün bulunmalıdır.
+Ürün İsmi Oluştururken Dikkat Edilmesi Gereken Kurallar
+Marka adı, model numarası ve önemli özellikleri içermelidir (Sinbo SCM-2928 Elektrikli Türk Kahvesi Makinesi).
+Model numaralarının tamamı büyük yazılmalıdır (43HB3456).
+Mutlaka marka ismi ile başlamalıdır.
+Her kelimenin İlk harfi büyük yazılmalı
+Hacim gibi bilgiler aynı formatta yazılmalıdır (cm,kg).
+Sayılar numerik olarak belirtilmelidir (İki yerine 2).
+Varsa; ürün adedi bilgisi içermelidir (Scotch Brite Sünger 24’lü).
+Yanıltıcı bilgiler ürün isminde yer almamalıdır (Gençleştiren Krem).
+Kampanya bilgisi olmamalıdır (Hediyeli, Bedava, Ücretsiz vs.).
+Satıcı ismi olmamalıdır.
+Ürün Açıklamalarında Dikkat Edilmesi Gereken Kurallar
+Her üründe muhakkak bir açıklama olmalıdır.
+Kutu içerikleri belirtilmeli (TV – askı aparatı, hdmi kablo..)
+Paragraf ayrımı yapılmalı, tamamı düz metin olmamalıdır.
+Materyal bilgisi mutlaka eklenmelidir (%100 Pamuk, Ahşap vb.).
+Ebat, ölçü vb. bilgiler belirtilmelidir (Mobilya vb. ürünler için).
+İletilen açıklamalarda (teslimat, iletişim, firma adı, reklam, firma linkleri, youtube linkleri vb.) içerikler olmamalıdır.
+Markada Dikkat Edilmesi Gereken Kurallar
+Marka ismi, satıcı isminden oluşmamalıdır.
+Ürünün markası doğru olmalı, web üzerinden orijinal yazımı kontrol edilmelidir.
+Büyük harf ve küçük harf yazımlarına dikkat edilmelidir (Lego – LEGO).
+Noktalama işaretlerine dikkat edilmelidir (Faber Castell – Faber-Castell).
+Sitede duplike marka olup olmadığı araştırılmalıdır. (Dr Brown – Dr. Brown’s)
+Barkodda Dikkat Edilmesi Gereken Kurallar
+Single katalog yapısında çalışmak için ilk kural kullanılan barkodların doğruluğudur.
+Özellikle ürün eşleşmesinde büyük önem taşır. Eşleşme Hepsiburada kataloğunda varolan ürünün tedarikçi tarafından daha hızlı şekilde satışa açılmasını sağlar.
+Hatalı barkod eşleşmesi ise tedarikçinin hatalı ürün satmasına bu durumda da hem tedarikçi tarafında maddi zarara hem de müşteri tarafında güvensizliğe ve satın alma alışkanlığını olumsuz etkilemeye sebep olur.
+Barkod 13 karakterden oluşup kendi içinde bir algoritmaya sahip olmalıdır. Uluslararası ürün numarası olarak kabul edilen barkod bilgisi her ürün için tekil olmalıdır.
+Kategori Seçimi Yaparken Dikkat Edilmesi Gerekenler
+Ürünün mutlaka doğru kategorisi seçilmelidir.
+Eğer doğru kategoriye karar verilemiyorsa Hepsiburada sitesinden benzer ürünlerin girildiği kategoriler incelenmelidir.
+Her ürün ait olduğu kategoride gönderilmelidir.
+Kategori seçimi yaparken en alt hiyerarşi seçilmelidir.
+
+
+
+Siparis Entegrasyonu Onemli Bilgiler
+👍
+Önemli Bilgi
+
+Bu dokümanda yer alan endpoint url'leri test ortamına aittir. Dokumanda sayfasında test ortam endpointleri test edilebilir. Canlı ortam url'leri endpoint içinde "-sit" ifadesi kaldırılarak oluşturabilirsiniz. Canlı ortam endpoint'ine canlı ortam için verilen User/Password ile istek gönderilebilir.
+
+📘
+Hepsiburada API Authentication Bilgilendirmesi
+
+Mevcuttaki tüm servislerimizin authentication yapısında değişiklik yapılmıştır. Sizlerden servislerimizdeki bu değişikliğin hızla yapılması noktasında desteğinizi rica ederiz.
+
+Entegratöre Servis Anahtarı Ekleme/Görüntüleme işlemleri için hazırladığımız sayfamızı inceleyebilirsiniz.
+
+📘
+Hepsiburada Sipariş Entegrasyonu Limitleri
+
+Sipariş Entegrasyonu servislerimize SIT(Test) ve Prod(Canlı) ortamlarımızda gelen isteklerde bir limit değeri eklenecektir. Kullanıcılarımız artık belirli bir zaman dilimi içerisinde limit değeri kadar (1 saniye içerisinde 1k) istek gönderililebiliyor olacak. Limit değerini aşan istekler için 429 TooManyRequest hatası alınacaktır. Bununla birlikte response header içerisinde aşağıdaki bilgiler dönülüyor olacaktır.
+
+X-RateLimit-Remaining : Geçerli zaman aralığında kalan istek sayısı
+X-RateLimit-Limit : İzin verilen maksimum request sayısı
+X-RateLimit-Reset : Geçerli zaman aralığının yenilenmesine kalan saniye
+
+Test İçin Sipariş Oluşturma
+Bu işlev yalnızca TEST ortamında mevcuttur. Testlerinizi tamamlayabilmeniz için sipariş oluşturmanıza olanak tanır.
+
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Merchantid (gerekli, guid, b2910839-83b9-4d45-adb6-86bad457edcb) Her satıcının unique bir tanımlayıcısıdır.
+Ordernumber (gerekli, string,0116431) Sipariş numarası unique bir değer olmalıdır, sipariş oluştururken rastgele değiştirebilirsiniz.
+LineItems Doğru bir hbsku değeri ile bir siparişte istediğiniz sayıda lineitem oluşturabilirsiniz. (Aşağıdaki örnek 2 adet lineitem için oluşturulmuştur.)
+LineItems.MerchantId MerchantId parametresi URL de sağlanan MerchantId ile aynı olmalıdır.
+Örnek Test Sipariş Request Body-JSON
+
+{
+"OrderNumber":"041241341",
+"OrderDate":"2018-12-21T09:34:47",
+"Customer":{
+   "CustomerId":"dfc8a27f-faae-4cb2-859c-8a7d50ee77be",
+   "Name":"Test User"
+},
+"DeliveryAddress":{
+   "AddressId":"e66765b3-d37d-488c-ae15-47051245dc9b",
+   "Name":"Hepsiburada Office",
+   "AddressDetail":"Trump Towers",
+   "Email":"customer@hepsiburada.com.tr",
+   "CountryCode":"TR",
+   "PhoneNumber":"902822613231",
+   "AlternatePhoneNumber":"045321538212",
+   "Town":"Sisli",
+   "District":"Kustepe",
+   "City":"İstanbul"
+},
+"LineItems":[
+   {
+      "Sku":"HBV0000106NM0",
+      "MerchantId":"823539cd-1f10-4971-8859-cd648cfb4ff6",
+      "Quantity":1,
+      "Price":{"Amount":301.4,"Currency":"TRY"},
+      "Vat":0,
+      "TotalPrice":{"Amount":301.4,"Currency":"TRY"},
+      "CargoCompanyId":1,
+      "DeliveryOptionId":1
+   },
+   {
+      "Sku":"HBV0000106NLG",
+      "MerchantId":"823539cd-1f10-4971-8859-cd648cfb4ff6",
+      "Quantity":1,
+      "Price":{"Amount":301.4,"Currency":"TRY"},
+      "Vat":0,
+      "TotalPrice":{"Amount":301.4,"Currency":"TRY"},
+      "CargoCompanyId":1,
+      "DeliveryOptionId":1
+   }
+]
+}
+Ödemesi Tamamlanmış Siparişleri Listeleme
+Bu metod ödemesi tamamlanmış yeni siparişleri (Paketlenecek statüdekileri) listeleyebilmenize olanak tanır.
+
+API üzerinden sadece ödemesi tamamlanan siparişler gelecektir. Merchant Panel üzerinde ise Paketlencekler kısmına karşılık gelir. Havaleli olan siparişlerinde ödemesi tamamlandıktan hemen sonra API üzerinden akıtılmaktadır. Havaleli siparişlerin ön bilgileri "Ödemesi Beklenen Siparişler" servisinden alınarak stok rezervesi yapılabilir.
+Offset, Limit(opsiyonel, int) Offset ve Limit birbirine bağlı iki parametredir. Sadece bir tanesi gönderildiğinde hata alınacaktır. Kullanım zorunludur.
+Limit Offset pagenation yapısı olarak işlev görmektedir. Limit bir sayfada kaç adet sipariş listeleneceğini belirtirken, Offset hangi siparişten sonraki siparişlerin gösterileceğini belirtir.
+Limit:10 Offset:0 gönderildiğinde ilk 10 sipariş listelenecektir. Limit:10 Offset:10 gönderildiğinde ilk 10 siparişten sonraki 10 sipariş listelenecektir.
+Opsiyonel olan begindate ve enddate parametrelerini kullandığınızda statüleri Open ve Unpacked durumunda olan siparişlerinizi belirli bir tarih arasında listeleyebilirsiniz.
+Ödemesi tamamlanmış siparişler endpointinden sonraki adım olan Aynı Pakete Konulabilecek Kalemleri Listeleme endpoint'idir.
+Alan Açıklamaları
+Alan Adı	Açıklama
+totalCount
+Anlık olarak kaç adet ödemesi tamamlanan siparişinizin olduğunu belirtir.
+limit
+Bir sayfada kaç adet siparişin listeleneceğini belirtir.
+offset
+Hangi siparişten sonraki siparişlerin listeleneceğini belirtir.
+pageCount
+Toplam kaç adet sayfa olacağını belirtir.
+items.dueDate
+Siparişin kargoya verilmesi gereken son teslim tarihini belirtir.
+items.lastStatusUpdateDate
+Sipariş içerisinde bulunan kalemin en son işlem gördüğü tarihtir.
+items.id
+Sipariş içerisindeki kalemlerin unique değeridir. (Aynı pakete konulabilecek kalemleri listeleme endpointinde kullanılacaktır.)
+items.sku
+Sipariş içerisindeki listinglerin HBSKU değeridir.
+items.orderId
+Siparişin hepsiburada tarafında unique değeridir.
+items.orderNumber
+Sipariş numarasıdır.
+items.orderDate
+Siparişin oluşturulma tarihidir.
+items.quantity
+Siparişin içerisindeki kalemlerin adet sayısıdır.
+items.merchantId
+Merchantın uniqueId değeridir. (Test(SIT) ve canlı ortam için merchantId bilgisi hepsiburada.com tarafından iletilecektir.)
+items.totalPrice.currency
+Siparişteki kalemlerin her birinin toplam adet tutarının para birimi cinsinden değeridir.
+items.totalPrice.amount
+Siparişteki kalemlerin her birinin toplam adet tutarıdır.
+items.unitPrice.currency
+Siparişteki tek bir kalemin tutarının para birimi cinsinden değeridir.
+items.unitPrice.amount
+Siparişteki tek bir kalemin tutarının değeridir.
+items.vat
+KDV tutarıdır.
+items.vatRate
+KDV oranıdır.
+items.customerName
+Müşterinin adıdır.
+items.status
+Siparişin durumunu belirtir. Open: Yeni sipariş belirtir. / Unpacked: Paketi bozulan siparişleri belirtir.
+items.shippingAddress
+Teslimat adresidir.
+items.invoice
+Fatura bu alan içerisindeki bilgiler ile oluşturulmalıdır.
+items.invoice.turkishIdentityNumber
+Müşterinin T.C numarasıdır.
+items.invoice.taxNumber
+Müşterinin vergi dairesinin numarasıdır.
+items.invoice.taxOffice
+Müşterinin vergi dairesinin adıdır.
+items.invoice.address
+Siparişin fatura adresidir.
+items.invoice.address.addressId
+Siparişin hepsiburada.com üzerindeki unique değeridir.
+items.invoice.address.address
+Fatura adresinin açık adresidir.
+items.invoice.address.name
+Fatura adresinin isim bilgisidir.
+items.invoice.address.email
+Fatura adresinin mail bilgisidir.
+items.invoice.address.countryCode
+Fatura adresinin ülke bilgisinin kısa kodudur.
+items.invoice.address.phoneNumber
+Fatura adresinin telefon numarasıdır.
+items.invoice.address.alternatePhoneNumber
+Fatura adresinin alternarif telefon numarasıdır.
+items.invoice.address.district
+Fatura adresinin mahalle bilgisidir.
+items.invoice.address.city
+Fatura adresinin şehir bilgisidir.
+items.invoice.address.town
+Fatura adresinin ilçe bilgisidir.
+items.sapNumber
+Hepsiburada.com tarafında siparişin içerisinde bulunan kalemlerin sıra bilgisini verir.
+items.dispatchTime
+Siparişin kargoya verilme süresidir.
+items.commission
+Hepsiburada.com üzerinden alınan komisyondur.
+items.commission.currency
+Hepsiburada.com üzerinden alınan komisyon bedelinin komisyon cinsinden değeridir.
+items.commission.amount
+Hepsiburada.com üzerinden alınan komisyon bedelidir.
+items.paymentTermInDays
+Listing bazında merchanta ödeme yapılacağı gün verisidir.
+items.commissionType
+Hepsiburada.com tarafındaki komisyon bedelinin unique değeridir.
+items.cargoCompanyModel.id
+Kargo firmasının hepsiburada.com üzerindeki unique değeridir.
+items.cargoCompanyModel.name
+Listingin üzerine tanımlı kargo firmasının isim bilgisidir.
+items.cargoCompanyModel.shortName
+Listingin üzerine tanımlı kargo firmasının kısa isim bilgisidir.
+items.cargoCompanyModel.logoUrl
+Listingin üzerine tanımlı kargo firmasının logo url bilgisidir.
+items.cargoCompanyModel.trackingUrl
+Listingin paketlendikten sonraki kargo takip urlini belirtir.
+items.cargoCompany
+Listingin üzerine tanımlı kargo firmasının isim bilgisidir.
+items.customizedText01
+Özelleştirilebilir ürünün içerik bilgisini verir.
+items.customizedText02
+Özelleştirilebilir ürünün içerik bilgisini verir.
+items.customizedText03
+Özelleştirilebilir ürünün içerik bilgisini verir.
+items.customizedText04
+Özelleştirilebilir ürünün içerik bilgisini verir.
+items.customizedTextX
+Özelleştirilebilir ürünün içerik bilgisini verir.
+items.creditCardHolderName
+Sipariş verilen kartın üzerinde bulunan isim bilgisidir.
+items.isCustomized
+Sipariş verilen kalemin kişinin isteklerine göre özelleştirilebilir ürün olduğunu belirtir. True: Özelleştirilebilir ürün. False: Özelleştirilemeyen ürün
+items.canCreatePackage
+Ürünün paketlenebilir ürün olduğunu belirtir.
+items.isCancellable
+Listingin iptal edilme durumudur. True: İptal edilebilir ürün / False: İptal edilemez ürün
+items.isCancellableByHbAdmin
+Listingin Hbadmin tarafından iptal edilebilirlik durumudur. True: Hbadmin tarafından iptal edilebiir. / False: Hbadmin tarafından iptal edilemez.
+items.deliveryType
+eslimatın teslim verisidir. StandardDelivery: Standart teslimat / BT: Bugün Teslimat / YT: Yarın teslimat
+items.deliveryOptionId
+Teslimatın teslim verisidir. 1: StandardDelivery / 2: BT(Bugün teslimat) / 4: YT(yarın teslimat)
+items.slot
+Müşterinin paketi teslim almak için seçtiği saat aralığıdır.
+items.pickUpTime
+Merchantın kargo firmasına teslim etmesi gereken saat aralığıdır.
+unitmerchantDiscount.amount
+Merchant tarafından uygulanan birim indirim tutarı
+totalmerchantDiscount.amount
+Merchant tarafından uygulanan toplam indirim tutarı
+items.purchasePrice
+Drop çalışan merchantlar için ürünün fiyat bilgisidir.
+items.creationReason
+Siparişin hangi method ile tekrar yaratıldığını iletmektedir.Yeni Yaratılan : OrderCreated Transfer için : OrderLineTransferred Resend için : OrderLineResend Değişim için : ClaimChangeAccepted Parçalı paketleme : DeliveryCreated
+Ödemesi Beklenen Siparişleri Listeleme
+Bu metod ödemesi tamamlanmamış (fraud kontrolü , havale ödemeleri) yeni siparişleri listeleyebilmenize olanak tanır.
+
+Ödemesi tamamlanmamış siparişleri listeleme endpointine düşen siparişler kayıt altına alınarak rezerve stoklar oluşturulmalıdır.
+Belirli periyotlar ile bu method çağırılmalı ve daha önceden gelen bir siparişin bu method üzerinde dönmediği görüldüğünde ödemesi tamamlanmış siparişleri listeleme endpointine istek atılmalıdır.
+Eğer ödemesi tamamlanmış siparişleri listeleme endpointi üzerinde listeleniyor ise sipariş onaylanmıştır ve rezerve stok kaldırılarak gerçek stok onaylanabilir.
+Eğer ödemesi tamamlanmış siparişleri listeleme endpointi üzerinde listelenmiyor ise ödemesi tamamlanmamış ve iptal olmuş demektir. Rezerve stok tekrardan artırılabilir.
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+items.id	Sipariş içerisindeki kalemlerin unique değeridir.
+items.sku	Sipariş içerisindeki listinglerin HBSKU değeridir.
+items.name	Sipariş içerisindeki listinglerin adını iletir
+items.merchantSku	Sipariş içerisindeki listinglerin satıcı stok kodu değeridir
+items.OrderNumber	Sipariş içerisindeki listinglerin sipariş numarası değeridir
+items.orderDate	Siparişin oluşturulma tarihidir
+items.quantity	Siparişin içerisindeki kalemlerin adet sayısıdır
+items.merchantId	Merchantın uniqueId değeridir. (Test(SIT) ve canlı ortam için merchantId bilgisi hepsiburada.com tarafından iletilecektir.)
+Properties	Sipariş içerisindeki ürünlerin varyant özellik değeri bilgileridir.
+Siparişin Kargo Firmasının Değiştirilmesi
+Bu method Open statüdeki siparişlerin kargo firmalarının değiştirilmesine olanak tanır. Bu alanda sadece değiştirebileceğiniz kargo firmaları listelenir.
+
+İlk olarak Ödemesi tamamlanmış siparişler endpointinden listelediğiniz kalemlere ait lineitemId bilgisini almanız gerekmektedir. Daha sonra listelenen kargo firmaları içerisinde ShortName değeri ile güncelleme işlemini yapabilirsiniz.
+Hata Durumları
+
+Hata Kodu	Hata Mesajı
+409	Hata:Kargo değişimi yapılamıyor. ( Statusu uygun değildir. ) Openlar üzerinde işlem yapılmaktadır.
+Paketli Siparişin Kargo Firmasının Değiştirilmesi
+Bu method Open ve Package statüdeki paketlerin kargo firmalarının değiştirilmesine olanak tanır. Bu alanda sadece değiştirebileceğiniz kargo firmaları listelenir.
+
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+İlk olarak packagenumber bilgisine sahip olmanız gerekmektedir. Daha sonra listelenen kargo firmaları içerisinde ShortName değeri ile güncelleme işlemini yapabilirsiniz.
+Kargo değişiklğinde paket numarası ve barkod değişikliği olmayacaktır, aynı barkod kullanılmalıdır.
+Hata Durumları​
+
+Hata Kodu	Hata Mesajı
+409	Hata:Kargo değişimi yapılamıyor. ( Statusu uygun değildir. )
+Aynı Pakete Konulabilecek Kalemleri Listeleme
+Bu metod aynı müşteriye gidecek olan tek paket içerisine girebilecek kalemleri görebilmenize olanak tanır.
+
+Merchantid (gerekli, guid, b2910839-83b9-4d45-adb6-86bad457edcb) Her satıcının unique bir tanımlayıcısıdır. Lineitemid (gerekli, guid, 52910839-8369-4dg5-adb6-86bad457edcb) Her sipariş kaleminin unique bir tanımlayıcısıdır. (Bknz: Ödemesi Tamamlanmış Siparişleri Listeleme items.id)
+Lineitemid (gerekli, guid, 52910839-8369-4dg5-adb6-86bad457edcb) Her sipariş kaleminin unique bir tanımlayıcısıdır. (Bknz: Ödemesi Tamamlanmış Siparişleri Listeleme items.id)
+Bir sipariş içerisinde birden fazla kalem olabilir. Gömlek, pantolon ve ayakkabı aynı sipariş içerisinde ise her biri tek bir kalem olarak değerlendirilir. Url içerisindeki lineitemid alanına karşılık gelmektedir. Bu bilgiye ödemesi tamamlanmış siparişler endpointinde bulunan items.id alanından ulaşabilirsiniz.
+Url içerisinde göndermiş olduğunuz items.id değeri response içerisinde bir daha sizlere dönmemektedir. Bu nedenle url içerisindeki items.id değerininde paketlerken kullanılması ve başta quantity değerinin alınması gerekmektedir.
+Aynı Pakete Konulabilecek Kalemleri Listeleme enpointinden sonraki adım olan Kalem veya Kalemleri Paketleme enpointidir.
+Beraber paketlenebilecek kalem bulunmadığı durumda 404 Not Found dönecektir.
+İstekte gönderilen lineitemid open statüsünde değilse hata mesajı 409 Conflict dönecektir. Mesaj: Bu ürün paketlenemez.(line item:{lineitemid} can NOT be packaged!!!)
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+lineItems.orderNumber	İlgili kalemin sipariş numarasıdır
+lineItems.lineItemId	İlgili kalemin unique değeridir
+lineItems.quantity	İlgili kalemin adet değeridir
+Hata Durumları
+
+Hata Kodu	Hata Mesajı
+400	Bad Request: URL içerisindeki parametreleri kontrol edin.
+401	Unauthorized: Password ve şifre hatalı girilmiştir. Lütfen kontrol ediniz.
+404	Not Found: Paketlenecek başka bir ürün bulunamamıştır. URL içerisindeki Mevcut lineitemid ile paketlemeyi yapabilirsiniz.
+405	Not Allowed: Http Protokol hatası. Lütfen kontrol ediniz.
+500	Internal Server: İstek bilgilerini body ile kontrol etmenizi öneririz. Hata tekrarlı devam ederse ticket ileterek entegrasyon ekibi ile iletişime geçiniz.
+Kalem veya Kalemleri Paketleme
+Bu metod kalem veya kalemleri paketlemenize olanak tanır.
+
+Merchantid (gerekli, guid, b2910839-83b9-4d45-adb6-86bad457edcb) Her satıcının unique bir tanımlayıcısıdır.
+LineitemId(gerekli, guid, 32910839-83b9-4545-adb6-76dad457edc4) Paket içerisinde gönderilecek olan kalem.
+Quantity (gerekli, int, 2) Paket içerisinde bulunan kalemin adet sayısı.
+Sipariş üzerinde bir adres değişikliği yapıldıysa adres değişikliği süreci tamamlanana kadar “Order has an ongoing change address demand” hatası alınacaktır. Bu hata alındığında berlirli periyotlar ile tekrar paketleme denenmesi gerekmektedir.
+Serial number alanı zorunlu değildir. ürüne ait seri numarasınıda geçmek istediğinizde iletebileceğiniz alandır.
+Oluşturmuş olduğunuz paket numarası ile Paket Bilgilerini Listeleme endpointinden Kargo Barkod numarasına ulaşabilirsiniz.
+Mağaza hesabı modelinde paketlemede kullanılacak bazı sortname bilgileri aşağıdaki gibidir.
+
+Alan Açıklamalar
+
+Alan Adı	Açıklama
+lineItemRequests.id	İlgili kalemin unique değeridir
+lineItems.quantity	İlgili kalemin adet değeridir
+packageNumber	Oluşturduğunuz paketin numarasıdır
+parcelQuantity	Paketteki koli adedi ( optional)
+deci	Paket deci bilgisi ( optional)
+Hara Durumları
+
+400	Bad Request: URL içerisindeki parametreleri kontrol edin.
+401	Unauthorized: Password ve şifre hatalı girilmiştir. Lütfen kontrol ediniz.
+404	Not Found: URL hatalı gönderilmiştir. Lütfen kontrol ediniz. İstek gönderdiğiniz limeitem.Id ile paketlenebilecek bir lineıtem.Id bulunmamaktadır.
+405	Not Allowed: Http Protokol hatası. Lütfen kontrol ediniz.
+409	Conflict: İstek gönderdiğiniz lineıtem.Id ile iptal edilmiştir.
+500	Internal Server: İstek bilgilerini body ile kontrol etmenizi öneririz. Hata tekrarlı devam ederse ticket ileterek entegrasyon ekibi ile iletişime geçiniz.
+Paket Bozma
+Bu metod oluşturduğunuz paketleri bozmanıza olanak tanır.
+
+Paket bozulduktan sonra paket içerisindeki kalemler tekrar ödemesi tamamlanmış siparişler end-point’inde listelenmeye başlayacaktır.
+Bozulan (Unpack) Paket Bilgilerini Listeleme
+Bu metod merchant’ların unpacked olan paketlerini görüntüleyebilmelerini sağlamaktadır.
+
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+Bozulan (Unpack) paket bilgilerini listeleme endpointinde limit – offset yada beginDate – endDate parametreleri kullanarak istek göndermeniz gerekir.
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+Total Count	Merchant’a ait unpacked olan paketlerin toplam sayısı
+Unpacked Date	Paketin bozulma tarihi
+Package Number	Paket numarası
+Paket Bilgilerini Listeleme
+Bu metod satıcıya ait paket bilgilerine ulaşmanıza olanak tanır.Paketlerin open statüsü vardır.Open statüsündeki paket gönderime hazır anlamına gelmektedir.
+
+Paket bilgilerini listeleme endpointinde limit – offset yada beginDate – endDate parametreleri kullanarak istek göndermeniz performans açısından önem arz etmektedir.
+Limit, offset, pagecount, totalcount datalarına response header’ından erişim sağlayabilirsiniz.
+Begindate, Enddate parametresi 24 saatlik sorgular için geçerlidir. Eğer 24 saatin dışında bir aralık değeri verilirse sistem otomatik olarak Enddate parametresini ignore edecek, Begindate parametresinde girilen değerin üzerine 24 saat ekleyerek işlem yapacaktır. Paket kaybı olmaması adına sadece 24 saatlik aralık değeri girmeniz gerekmektedir.
+Limit-offset parametresi kullanırken limit maximum 10 olacak şekilde kullanılmalıdır.
+Timespan parametresi ile tek başına gönderimde sadece 24 saat değeri gönderilebilir ve son 24 saati kapsar eski tarihli açık siparişler için 24 saatlik tarih aralığı verileren begindate enddate ile çekilebilir.
+Timespan limit offset ile birlikte kullanımda timespan değeri 24 saat’den büyük verilebilir.
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+id	Siparişin hepsiburada tarafında unique değeridir.
+status	Siparişin durumu belirtir
+customerId	Müşteri unique id değeridir.
+orderDate	Siparişin oluşturulma tarihidir.
+dueDate	Siparişin kargoya verilmesi gereken son teslim tarihini belirtir.
+barcode	Siparişin kargo barkod numarasıdır.
+packageNumber	Paket numarasıdır.
+cargoCompany	Siparişin tanımlı kargo firmasının isim bilgisidir.
+shippingAddressDetail	Teslimat adresidir.
+recipientName	Teslim alacak isim bilgisidir.
+shippingCountryCode	Ülke kısaltma bilgisi
+shippingDistrict	Teslimat adresinin mahalle bilgisidir.
+shippingTown	Teslimat adresinin ilçe bilgisidir.
+shippingCity	Teslimat adresinin şehir bilgisidir.
+email	Mail bilgisidir.
+phoneNumber	Telefon numarasıdır.
+companyName	Fatura kesilecek isim/şirket ünvanı
+billingAddress	Siparişin fatura adresidir.
+billingCity	Fatura adresinin şehir bilgisidir.
+billingTown	Fatura adresinin ilçe bilgisidir.
+billingDistrict	Fatura adresinin mahalle bilgisidir.
+billingPostalCode	Fatura adresinin posta kodu bilgisidir.
+taxOffice	Fatura vergi dairesi
+taxNumber	Vergi Numarası
+identityNo	TC Kimlik numarası
+totalPrice.currency	Paket içerisindeki kalemlerin her birinin toplam adet tutarının para birimi cinsinden değeridir.
+totalPrice.amount	Paket içerisindeki kalemlerin her birinin toplam adet tutarıdır.
+items	Kalemler
+lineItemId	Sipariş içerisindeki kalemlerin unique değeridir.
+listingId	Listing'in unique id değeridir.
+merchantId	Merchantın uniqueId değeridir.
+hbSku	Sipariş içerisindeki listinglerin HBSKU değeridir.
+merchantSku	Sipariş içerisindeki listinglerin Satıcı stok kodu değeridir.
+quantity	Siparişin içerisindeki kalemlerin adet sayısıdır.
+price.currency	Para birimi cinsinden değerdir.
+price.amount	Paket içindeki tek bir kalemin tutarının değeridir.
+vat	KDV tutarıdır.
+totalPrice	Paket içindeki kalemlerin her birinin toplam adet tutarıdır.
+commission.currency	Hepsiburada.com üzerinden alınan komisyon bedelinin komisyon cinsinden para birimi değeridir.
+commission.amount	Hepsiburada.com üzerinden alınan komisyon bedelidir.
+commissionRate	Komisyon oranı bilgisidir.
+unitHBDiscount.amount	Hepsiburada tarafından uygulanan indirim tutarı
+totalHBDiscount.amount	Hepsiburada tarafından uygulanan indirimin toplam tutarı
+merchantUnitPrice	Merchant birim satış fiyatı
+merchantTotalPrice	Merchantın toplam satış fiyat tutarı
+cargoPaymentInfo	Kargo bedeli satıcı mı müşteri mi karşılar bilgisidir.
+customizedText01	Özelleştirilebilir ürünün içerik bilgisini verir.
+customizedText02	Özelleştirilebilir ürünün içerik bilgisini verir.
+customizedText03	Özelleştirilebilir ürünün içerik bilgisini verir.
+customerName	Müşterinin adıdır.
+properties	Siparişteki kalem'in varyant bilgileridir.(Renk, beden vs.)
+productName	Ürün adı bilgisidir.
+orderNumber	Sipariş numarası
+orderDate	Siparişin oluşturulma tarihidir.
+deliveryType	Teslimat türü
+customerDelivery	Randevulu siparişler için zaman aralığı
+pickupTime	Merchantın kargo firmasına teslim etmesi gereken saat aralığıdır.
+weight	Paketin ağırlık bilgisi
+gtip	ürünlerin gümrük vergileri için kullanılan koddur.
+vatRate	KDV oranıdır.
+purchasePrice	Drop çalışan merchantlar için ürünün fiyat bilgisidir.
+discountToBeBilledToHB	HB’ye faturalandırılacak indirim (KDV dahil) alanı ifade eder.
+productBarcode	SKU'nun EAN barcode bilgisini ifade eder.
+unitmerchantDiscount.amount
+Merchant tarafından uygulanan birim indirim tutarı
+totalmerchantDiscount.amount
+Merchant tarafından uygulanan toplam indirim tutarı
+deptorDifferenceAmount	satıcı tarafından uygulanan indirim tutarı
+isCargoChangable	Kargo değişikliğine uygun ise true değilse false değeri alır
+creationReason
+Siparişin hangi method ile tekrar yaratıldığını iletmektedir.Yeni Yaratılan : OrderCreated Transfer için : OrderLineTransferred Resend için : OrderLineResend Değişim için : ClaimChangeAccepted Parçalı paketleme : DeliveryCreated
+Paket Bölme
+Bu metod bir paketin kalem bazlı ayrılarak yeniden paketlenmesine olanak tanır.
+
+Merchantid (gerekli, guid, b2910839-83b9-4d45-adb6-86bad457edcb) Her satıcının unique bir tanımlayıcısıdır.
+packagenumber (gerekli, int, 5000031611) Her paketin unique bir tanımlayıcısıdır.
+OrderLineId(gerekli, guid, 32910839-83b9-4545-adb6-76dad457edc4) Paket içerisinde gönderilecek olan kalem.
+Quantity (gerekli, int, 2) Paket içerisinde bulunan kalemin adet sayısı.
+parcelQuantity; Paketteki koli adedi ( optional)
+deci;Paket deci bilgisi ( optional)
+Pakette boşta kalan kalem veya kalemler varsa tek paket olarak otomatik paketlenir.
+
+Hata Kodları
+
+HataKodu	Hata Mesajı
+400
+Bad Request: URL içerisindeki parametreleri kontrol edin.
+401
+Unauthorized: Password ve şifre hatalı girilmiştir. Lütfen kontrol ediniz.
+404
+Not Found: URL hatalı gönderilmiştir. Lütfen kontrol ediniz. İstek gönderdiğiniz limeitem.Id ile paketlenebilecek bir lineıtem.Id bulunmamaktadır.
+405
+ Not Allowed: Http Protokol hatası. Lütfen kontrol ediniz.
+409
+Conflict: İstek gönderdiğiniz lineıtem.Id ile iptal edilmiştir.
+500
+Internal Server: Lütfen Ticket ileterek entegrasyon ekibi ile iletişime geçiniz.
+Paket İçin Kargo Bilgilerini Listeleme
+Bu metod bir paketin taşıma durumunu ve kargo takip bilgisine ulaşmanıza olanak tanır.
+
+404 Not Found hatası alındığında cannot find package with package number response dönecektir.
+Hata Kodları
+
+Hata Kodu	Hata Mesajı
+400
+Bad Request: URL içerisindeki parametreleri kontrol edin.
+401
+Unauthorized: Password ve şifre hatalı girilmiştir. Lütfen kontrol ediniz.
+404
+Not Found: URL hatalı gönderilmiştir. Lütfen kontrol ediniz.
+405
+Not Allowed: Http Protokol hatası. Lütfen kontrol ediniz.
+500
+Internal Server: Lütfen Ticket ileterek entegrasyon ekibi ile iletişime geçiniz.
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+packageNumber
+Oluşturulan paketin numarasıdır.
+barcode
+Oluşturulan paketin kargo barkodudur.
+status
+Kargo durumunu belirten alandır. Intransit: Nakil halinde / Delivered: Teslim edildi.
+cargoCompany
+Paketin teslim edildiği kargo firmasını belirtir.
+trackingInfoCode
+Paketin kargo takip numarasıdır.
+trackingInfoUrl
+Paketin kargo takip url bilgisidir.
+Siparişe Ait Detay Listeleme
+Bu metod bir siparişe ait kalemlerin detaylarını listelemenize olanak tanır.
+
+Ödemesi tamamlanmamış bir sipariş numarası ile istek gönderildiğinde hata mesajı dönecektir. Mesaj: Bu sipariş için sonuç bulunmadı, lütfen siparişin ödeme durumunu kontrol ediniz.
+Statü Bilgileri
+
+Status	Açıklama
+Open
+Açık sipariş.
+Packaged
+Paketlenmiş sipariş.
+CancelledByMerchant
+Merchant tarafından iptal edilmiş sipariş.
+Delivered
+Teslim edilmiş sipariş.
+InTransit
+Kargoda olan sipariş.
+ClaimCreated
+Talep açılmış kalem.
+CancelledByCustomer
+Müşteri tarafından iptal edilmiş sipariş.
+CancelledBySap
+SAP tarafından iptal edilen sipariş Fraud vb durumlarda oluşur.
+Fatura Linki Gönderme
+Merchant tarafından kendi sisteminde yaratılmış E-Arşiv fatura bilgisini Hepsiburada sistemine transfer ederek müşteri (hepsiburada.com üzerinden sipariş veren) ile faturanın paylaşılması için bu method kullanılacaktır.
+Bu servisin tetiklenmesi için fatura url’inin Content-type’ı “application/pdf” veya “text/html” olmalıdır.
+
+Hata Durumları
+
+Hata Kodu	Hata Mesajı
+400
+Bad Request: Gönderilen link içeriği pdf formatında değil. Lütfen kontrol ediniz.
+403
+Forbidden Paket istek gönderilen merchant'a ait değil. Lütfen paket numaranızı kontrol ediniz.
+409
+Conflict: Pakete ait fatura eklenmiş.
+Ortak Barkod Oluşturma
+API, HTTP Basic Auth. ile korunmaktadır, dolayısıyla istemci, kullanıcı adı ve şifreyi HTTP Authorization Header bilgisinde göndermelidir.
+
+Ortak barkod ilk aşamada yalnızca HepsiJet ve Aras kargo firmasını desteklemektedir.
+Desteklenen çıktı formatları; zpl, base64zpl, pdf, png ve jpg Endpoint’de format=zpl, format=pdf gibi desteklenen formatları ekleyerek ilgili çıktı alınabilir. Convert ederek de görseline ulaşabilirsiniz.
+*Hata Durumları
+
+Hata Kodu	Hata Mesajı
+101
+Barcode veremediği durumda alınır. Kargo firması hatasıdır.
+102
+Barcode veremediği durumda alınır: "Merchant kargo barkod aktif değil"
+400
+Cargo company does not provide mutual barcodes
+500
+Internal error: 3 kere hata alınırsa mevcut etiket yapısı ile devam edilmelidir.
+İptal Bilgisi Gönderme
+Bu metod merchantların sipariş için iptal bilgisini göndermesine olanak sağlar.
+Sadece statüsü open olan siparişler için geçerlidir. Yani bir sipariş paketlenirse bu endpoint kullanılamaz. Eğer siparişin paketi var ise önce paket bozulup daha sonra bu endpoint çağırılmalıdır.
+
+IPTAL CEZA KOŞULLARI
+Sipariş iptali yapmanız halinde, ürünün satışını yapan farklı bir mağaza varsa sipariş yeni satıcıya transfer edilerek aradaki fiyat farkı ve sözleşmenizde bulunan ceza tutarı mağazanıza fatura edilecektir.
+
+Ürün satışını yapan alternatif bir mağaza yoksa sözleşmenizde yer alan tutarlarda tarafınıza ceza faturası yansıtılacak ve ürün satışa kilitlenecektir.
+Müşteri memnuniyetini üst seviyede tutmak için stok ve fiyat takibi konusunda hassasiyet göstermenizi önemle rica ederiz.
+Bu endpoint için günlük limit 100’dür.
+Ürün Bedeli	Faturalandırılacak Tutar
+0-50 TL	10 TL
+50,01-100 TL	30 TL
+100,01-200 TL	50 TL
+200,01-1000 TL	100 TL
+1000,01-3000 TL	300 TL
+3000,01-6000 TL	600 TL
+6000,01-10000 TL	1000 TL
+10000,01-20000 TL	1500 TL
+20000,01 TL ve Üzeri	2000 TL
+Hata Durumları
+
+Hata Kodu	Hata Mesajı
+400	Bad Request: URL içerisindeki parametreleri kontrol edin.
+401	Unauthorized: Password ve şifre hatalı girilmiştir. Lütfen kontrol ediniz.
+404	Not Found: URL hatalı gönderilmiştir. Lütfen kontrol ediniz.
+405	Not Allowed: Http Protokol hatası. Lütfen kontrol ediniz.
+406	Not Acceptable: Günlük limiti aştınız.
+409	Conflict: Kalem iptal edilmiş yada statüsü iptale uygun değildir.
+500	Internal Server: İstek bilgilerini body ile kontrol etmenizi öneririz. Hata tekrarlı devam ederse ticket ileterek entegrasyon ekibi ile iletişime geçiniz.
+Digital Kod Bilgisi Gönderimi
+Delivered Status (Teslim Edildi Statüsüne Alma)
+
+Dijital kod satışı yapıldığında Kodların son kullanıcıya merchant tarafından gönderimi sağlanır ve sipariş teslim edildiğinde deliver end-pointi üzerinden teslim edildi statüsüne çekilmesi gerekmektedir.
+Otomatik paketleme kullanılıyor yada kullanılacak ise sipariş içerisindeki kalemlerin “Kalem bazında kargoya hazırlansın” şeklinde otopack’in aktif ettirilmesi gerekir.
+API ile paketleme uygulanıyor ise yine kalem bazlı paketleme yapılmalı birden fazla kalem tek paket’e eklenmemelidir.
+Digital kategoride bu endpoint’i kullanabilmek için merchantların ek olarak deliver yetkisi istemesi gerekir. Bunun için merchant panel’den aşagıdaki kırılımdan kayıt açılması gerekir.
+Örnek Body Format
+
+ONE PIN   package sample : 
+
+{
+ "receivedDate": "2020-05-10T11:30:30.230Z",
+ "receivedBy": "string",
+ "digitalCodes": ["string"]
+}
+
+MULTİPLE PIN package sample : 
+
+{
+ "receivedDate": "2020-05-10T11:30:30.230Z",
+ "receivedBy": "string",
+ "digitalCodes": ["xyz123", "t468", "8513", "zyxdfg",]
+}
+
+
+Alan Adı
+
+Alan Adı	Açıklama
+receivedDate	Paketin teslim tarihi
+receivedBy	Paketin teslim edildiği kişi bilgisi
+digitalCodes	Müşteriye gönderilen dijital kod'un bilgisi
+Dijital Ürünler kategorisine ait kategori bilgileri aşağıdaki gibidir.
+
+No	Ana Kategori	Alt Kategori
+1	Bilgisayar	Online Lisanslar
+2	Game	Dijital Oyunlar
+3	Game	Dijital Ürünler
+4	Kitap	Oyun Pinleri
+5	Kitap	Film, Dizi, Yayın Paketleri
+6	Kitap	Online Eğitimler
+7	Kitap	Dijital Oyunlar
+8	Kitap	Online Mimarlık Hizmeti
+9	Kitap	Fırsat Menüleri
+10	Kitap	Akaryakıt ve Oto Paketleri
+11	Kitap	E-Kitaplar
+12	Kitap	Hediye Kartları
+13	Kitap	Dijital Dergi
+14	Kitap	Etkinlik, Aktivite
+15	Kitap	Online Lisanslar
+16	Kitap	Sesli Kitap
+17	Kitap	Dijital Ürünler
+İptal Sipariş Bilgileri Listeleme
+Bu metod satıcıya ait iptal edilen sipariş ve kalem bilgilerine ulaşmanıza olanak tanır. Servisten sadece son 1 aylık dataya erişilebilir.
+
+İptal sipariş bilgilerini listeleme endpointinde limit – offset yada beginDate – endDate parametreleri kullanarak istek göndermeniz gerekir.
+Servisten sadece son 1 aylık dataya erişilebilir.
+Limit, offset, pagecount, totalcount datalarına response bilgisinden erişim sağlayabilirsiniz.
+Limit-offset parametresi kullanırken limit maximum 50 olacak şekilde kullanılabilir.
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+orderNumber
+Siparişin unique numarasıdır.
+lineItemId
+Siparişin kaleminin unique ID bilgisidir.
+cancelDate
+Siparişin iptal edilme tarihidir.
+cancelledBy
+Siparişin kimin tarafından iptal edildiğinin bilgisini iletir. Alabileceği statüler : Merchant, Customer
+cancelReasonCode
+Sipariş iptal nedenidir.
+merchantId
+İptal edilen siparişin hangi merchanta ait olduğunu gösteren merchantıd bilgisidir.
+quantity
+Siparişin iptal edilen kaleminin kaç adet olduğunu belirtir.
+sku
+İptal edilen kalemin hepsiburada sku bilgisidir.
+merchantSku
+İptal edilen kalemin satıcı stok kodu  bilgisidir.
+Teslim Edilemedi Siparişlerin Listelenmesi
+Bu metod satıcıya ait kargodan teslim edilemeyen sipariş bilgilerine ulaşmanıza olanak tanır.Servisten sadece son 1 aylık dataya erişilebilir.
+
+Teslim Edilemedi Siparişlerin Listelenmesi endpointinde limit – offset yada beginDate – endDate parametreleri kullanarak istek göndermeniz gerekir.
+Servisten sadece son 1 aylık dataya erişilebilir.
+Limit, offset, pagecount, totalcount datalarına response bilgisinden erişim sağlayabilirsiniz.
+Limit-offset parametresi kullanırken limit maximum 50 olacak şekilde kullanılabilir.
+Alan Açıklamaları
+Alan Adı	Açıklama
+orderNumber
+Siparişin unique numarasıdır.
+Id
+Teslimatın unique ID bilgisidir.
+UndeliveredDate
+Siparişin teslim edilememe tarihidir.
+UndeliveredReason
+Teslim edilememe nedeni.
+Barcode
+Siparişin kargo barkod numarasıdır.
+merchantId
+Teslim edilemeyen siparişin hangi merchanta ait olduğunu gösteren merchantıd bilgisidir.
+PackageNumber
+Siparişin paket numarasıdır.
+Teslim Edilen Siparişlerin Listelenmesi
+Bu metod satıcıya ait kargodan müşteriye teslim edilen sipariş bilgilerine ulaşmanıza olanak tanır. Servisten sadece son 1 aylık dataya erişilebilir.
+
+Teslim Edilen Siparişlerin Listelenmesi endpointinde limit – offset yada beginDate – endDate parametreleri kullanarak istek göndermeniz gerekir.
+Servisten sadece son 1 aylık dataya erişilebilir. Eski tarihliler çekilemez.
+Limit, offset, pagecount, totalcount datalarına response bilgisinden erişim sağlayabilirsiniz.
+Limit-offset parametresi kullanırken limit maximum 50 olacak şekilde kullanılabilir.
+Alan Açıklamaları
+Alan Adı	Açıklama
+orderNumber
+Siparişin unique numarasıdır.
+Id
+Teslimatın unique ID bilgisidir.
+PackageNumber
+Siparişin paket numarasıdır.
+Barcode
+Siparişin kargo barkod numarasıdır.
+merchantId
+Teslim edilemeyen siparişin hangi merchanta ait olduğunu gösteren merchantıd bilgisidir.
+DeliveredDate
+Paketin teslim edildiği tarih bilgisidir.
+Kargoya Verilen Siparişlerin Listelenmesi
+Bu metot, satıcıların kargoda adımında bulunan sipariş bilgilerine erişimini sağlamak amacıyla geliştirilmiştir.Servisten sadece son 1 aylık dataya erişilebilir. <br
+
+Kargoya Verilen Siparişlerin Listelenmesi endpointinde limit – offset yada beginDate – endDate parametreleri kullanarak istek göndermeniz gerekir.
+Servisten sadece son 1 aylık dataya erişilebilir. Eski tarihliler çekilemez.
+Limit, offset, pagecount, totalcount datalarına response bilgisinden erişim sağlayabilirsiniz.
+Limit-offset parametresi kullanırken limit maximum 50 olacak şekilde kullanılabilir.
+Alan Açıklamaları
+
+Alan Adı	Açıklama
+orderNumber
+Siparişin unique numarasıdır.
+Id
+Teslimatın unique ID bilgisidir.
+PackageNumber
+Siparişin paket numarasıdır.
+Barcode
+Siparişin kargo barkod numarasıdır.
+merchantId
+Kargoya teslim edilen siparişin hangi merchanta ait olduğunu gösteren merchantıd bilgisidir.
+ShippedDate
+Paketin kargoya teslim edildiği tarih bilgisidir.
+Deci
+Paketin desi bilgisini listeler.

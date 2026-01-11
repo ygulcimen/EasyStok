@@ -43,8 +43,32 @@ public class Order
 
     public DateTime OrderDate { get; set; }
 
+    /// <summary>
+    /// Platform order status (from Trendyol/Hepsiburada)
+    /// </summary>
     [Required]
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
+
+    /// <summary>
+    /// Internal processing status - tracks our system's handling of the order
+    /// </summary>
+    public InternalProcessingStatus InternalStatus { get; set; } = InternalProcessingStatus.New;
+
+    /// <summary>
+    /// When our system last processed this order
+    /// </summary>
+    public DateTime? ProcessedAt { get; set; }
+
+    /// <summary>
+    /// Number of items successfully matched and processed for stock
+    /// </summary>
+    public int ProcessedItemCount { get; set; } = 0;
+
+    /// <summary>
+    /// Error message if processing failed
+    /// </summary>
+    [MaxLength(500)]
+    public string? ProcessingError { get; set; }
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal TotalAmount { get; set; }

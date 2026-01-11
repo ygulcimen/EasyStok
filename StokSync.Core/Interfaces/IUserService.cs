@@ -12,4 +12,6 @@ public interface IUserService
     Task<bool> UpdateProfileAsync(int userId, string firstName, string lastName, string? phoneNumber, string? companyName, string? taxNumber, string? taxOffice);
     Task<(bool Success, string Error)> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
     Task<bool> UpdateNotificationPreferencesAsync(int userId, bool whatsAppAlerts, bool emailAlerts, bool criticalAlerts, bool warningAlerts, bool infoAlerts);
+    Task SetTelegramLinkCodeAsync(int userId, string code, DateTime expiry);
+    Task DisconnectTelegramAsync(int userId);
 }

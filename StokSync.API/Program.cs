@@ -78,13 +78,15 @@ builder.Services.AddScoped<IPlatformService, PlatformService>();
 builder.Services.AddScoped<ITrendyolService, TrendyolService>();
 builder.Services.AddScoped<IHepsiburadaService, HepsiburadaService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddScoped<IWhatsAppService, WhatsAppService>();
-builder.Services.AddSingleton<IWhatsAppSessionService, WhatsAppSessionService>(); // Redis-backed session management
-builder.Services.AddSingleton<IFuzzyCommandParser, FuzzyCommandParser>(); // Fuzzy command parsing for WhatsApp
-builder.Services.AddScoped<IWhatsAppBotService, WhatsAppBotService>(); // Interactive bot with buttons/lists
+// Telegram Bot Services
+builder.Services.AddSingleton<ITelegramCommandParser, TelegramCommandParser>();
+builder.Services.AddScoped<ITelegramBotService, TelegramBotService>();
+builder.Services.AddHostedService<TelegramPollingService>(); // Background polling for local dev
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IPaymentService, IyzicoService>();
 builder.Services.AddScoped<StokSync.API.Services.ITrendyolApiService, StokSync.API.Services.TrendyolApiService>();
+builder.Services.AddScoped<IOrderProcessingService, OrderProcessingService>();
+builder.Services.AddScoped<IProductMatchingService, ProductMatchingService>();
 
 // Email service with Resend
 builder.Services.AddOptions<ResendClientOptions>()
@@ -166,7 +168,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "EasyStok API",
         Version = "v1",
-        Description = "WhatsApp-native Stock Management Platform API"
+        Description = "Telegram-native Stock Management Platform API"
     });
 
     // Add JWT Authentication to Swagger
@@ -229,10 +231,19 @@ app.UseHangfireDashboard("/hangfire");
 // Configure Hangfire recurring jobs from configuration
 var backgroundJobSettings = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<BackgroundJobSettings>>().Value;
 
-RecurringJob.AddOrUpdate<StockSyncJob>(
-    "stock-sync-job",
-    job => job.ExecuteAsync(),
-    backgroundJobSettings.StockSyncCron);
+// Stock sync is disabled - stock updates happen when orders come in or user manually changes stock
+if (!string.IsNullOrEmpty(backgroundJobSettings.StockSyncCron))
+{
+    RecurringJob.AddOrUpdate<StockSyncJob>(
+        "stock-sync-job",
+        job => job.ExecuteAsync(),
+        backgroundJobSettings.StockSyncCron);
+}
+else
+{
+    // Remove the job if it was previously scheduled
+    RecurringJob.RemoveIfExists("stock-sync-job");
+}
 
 RecurringJob.AddOrUpdate<OrderSyncJob>(
     "order-sync-job",

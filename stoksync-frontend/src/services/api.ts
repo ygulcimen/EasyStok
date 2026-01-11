@@ -106,6 +106,16 @@ export const productsAPI = {
     await api.delete(`/products/${id}`);
   },
 
+  bulkDelete: async (productIds: number[]): Promise<{
+    message: string;
+    deletedCount: number;
+    failedCount: number;
+    failedIds: number[];
+  }> => {
+    const response = await api.post('/products/bulk-delete', { productIds });
+    return response.data;
+  },
+
   addMapping: async (
     id: number,
     data: {
@@ -120,6 +130,110 @@ export const productsAPI = {
 
   sync: async (id: number): Promise<any> => {
     const response = await api.post(`/products/${id}/sync`);
+    return response.data;
+  },
+
+  updateMasterStock: async (
+    id: number,
+    masterStock: number,
+    capPlatformStocks: boolean = true
+  ): Promise<any> => {
+    const response = await api.put(`/products/${id}/master-stock`, {
+      masterStock,
+      capPlatformStocks,
+    });
+    return response.data;
+  },
+
+  updatePlatformStock: async (
+    id: number,
+    platformConnectionId: number,
+    allocatedStock: number
+  ): Promise<any> => {
+    const response = await api.put(`/products/${id}/platform-stock`, {
+      platformConnectionId,
+      allocatedStock,
+    });
+    return response.data;
+  },
+
+  bulkUpdateStock: async (
+    id: number,
+    masterStock: number,
+    platformStocks: Array<{ platformConnectionId: number; allocatedStock: number }>
+  ): Promise<any> => {
+    const response = await api.put(`/products/${id}/bulk-stock`, {
+      masterStock,
+      platformStocks,
+    });
+    return response.data;
+  },
+
+  // Excel Import/Export
+  exportExcel: async (): Promise<Blob> => {
+    const response = await api.get('/products/export/excel', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  exportCsv: async (): Promise<Blob> => {
+    const response = await api.get('/products/export/csv', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  downloadTemplate: async (): Promise<Blob> => {
+    const response = await api.get('/products/export/template', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  importPreview: async (file: File): Promise<{
+    rows: Array<{
+      rowNumber: number;
+      barcode: string;
+      name: string;
+      sku?: string;
+      masterStock: number;
+      safetyStock: number;
+      salePrice?: number;
+      action: 'new' | 'update' | 'error';
+      errorMessage?: string;
+      existingProductId?: number;
+      currentMasterStock?: number;
+    }>;
+    newCount: number;
+    updateCount: number;
+    errorCount: number;
+    errors: string[];
+  }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post('/products/import/preview', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  importApply: async (rows: Array<{
+    barcode: string;
+    name: string;
+    sku?: string;
+    masterStock: number;
+    safetyStock: number;
+    salePrice?: number;
+  }>): Promise<{
+    created: number;
+    updated: number;
+    failed: number;
+    errors: string[];
+  }> => {
+    const response = await api.post('/products/import/apply', { rows });
     return response.data;
   },
 };
@@ -140,7 +254,9 @@ export const platformsAPI = {
     platformType: string;
     credentials: Record<string, string>;
   }): Promise<PlatformConnection> => {
-    const response = await api.post<PlatformConnection>('/platforms/connect', data);
+    // Route to platform-specific endpoints
+    const platformType = data.platformType.toLowerCase();
+    const response = await api.post<PlatformConnection>(`/platforms/${platformType}/connect`, data.credentials);
     return response.data;
   },
 
@@ -163,6 +279,8 @@ export const ordersAPI = {
     totalCount: number;
     totalPages: number;
     totalRevenue: number;
+    monthlySales: number;
+    todayOrdersCount: number;
     pendingOrdersCount: number;
   }> => {
     const params = new URLSearchParams();
@@ -180,7 +298,11 @@ export const ordersAPI = {
     return response.data;
   },
 
-  sync: async (data?: { startDate?: string; endDate?: string }): Promise<any> => {
+  sync: async (data?: { startDate?: string; endDate?: string; skipStockProcessing?: boolean }): Promise<{
+    message: string;
+    syncedCount: number;
+    skipStockProcessing: boolean;
+  }> => {
     const response = await api.post('/orders/sync', data);
     return response.data;
   },
@@ -252,13 +374,40 @@ export const userAPI = {
   },
 
   updateNotificationPreferences: async (data: {
-    whatsAppAlertNotifications: boolean;
+    telegramAlertNotifications: boolean;
     emailAlertNotifications: boolean;
     notifyCriticalAlerts: boolean;
     notifyWarningAlerts: boolean;
     notifyInfoAlerts: boolean;
   }): Promise<any> => {
     const response = await api.put('/user/notification-preferences', data);
+    return response.data;
+  },
+
+  // Telegram API
+  getTelegramStatus: async (): Promise<{
+    isConnected: boolean;
+    username?: string;
+    connectedAt?: string;
+    linkCode?: string;
+    linkCodeExpiry?: string;
+  }> => {
+    const response = await api.get('/user/telegram/status');
+    return response.data;
+  },
+
+  generateTelegramCode: async (): Promise<{
+    linkCode: string;
+    expiresAt: string;
+    botUsername: string;
+    deepLink: string;
+  }> => {
+    const response = await api.post('/user/telegram/generate-code');
+    return response.data;
+  },
+
+  disconnectTelegram: async (): Promise<{ message: string }> => {
+    const response = await api.post('/user/telegram/disconnect');
     return response.data;
   },
 };

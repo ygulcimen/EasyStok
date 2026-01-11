@@ -43,7 +43,7 @@ public class OrdersController : ControllerBase
     {
         var userId = GetUserId();
         var (orders, totalCount) = await _orderService.GetOrdersAsync(userId, page, pageSize, status, search);
-        var (totalRevenue, pendingOrdersCount) = await _orderService.GetOrderStatsAsync(userId);
+        var (totalRevenue, monthlySales, todayOrdersCount, pendingOrdersCount) = await _orderService.GetOrderStatsAsync(userId);
 
         Console.WriteLine($"DEBUG: Found {orders.Count} orders (page {page}, total {totalCount}) for user {userId}");
 
@@ -56,6 +56,10 @@ public class OrdersController : ControllerBase
             PlatformType = o.PlatformConnection.PlatformType.ToString(),
             OrderDate = o.OrderDate,
             Status = o.Status.ToString(),
+            InternalStatus = o.InternalStatus.ToString(),
+            ProcessedAt = o.ProcessedAt,
+            ProcessedItemCount = o.ProcessedItemCount,
+            ProcessingError = o.ProcessingError,
             TotalAmount = o.TotalAmount,
             CustomerName = o.CustomerName,
             CustomerEmail = o.CustomerEmail,
@@ -83,6 +87,8 @@ public class OrdersController : ControllerBase
             totalCount,
             totalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
             totalRevenue,
+            monthlySales,
+            todayOrdersCount,
             pendingOrdersCount
         });
     }
@@ -107,6 +113,10 @@ public class OrdersController : ControllerBase
             PlatformType = order.PlatformConnection.PlatformType.ToString(),
             OrderDate = order.OrderDate,
             Status = order.Status.ToString(),
+            InternalStatus = order.InternalStatus.ToString(),
+            ProcessedAt = order.ProcessedAt,
+            ProcessedItemCount = order.ProcessedItemCount,
+            ProcessingError = order.ProcessingError,
             TotalAmount = order.TotalAmount,
             CustomerName = order.CustomerName,
             CustomerEmail = order.CustomerEmail,
@@ -137,13 +147,19 @@ public class OrdersController : ControllerBase
         var syncedCount = await _orderService.SyncOrdersFromAllPlatformsAsync(
             userId,
             request?.StartDate,
-            request?.EndDate
+            request?.EndDate,
+            request?.SkipStockProcessing ?? false
         );
+
+        var statusNote = request?.SkipStockProcessing == true
+            ? " (marked as Skipped - stock will not be affected)"
+            : " (will be processed for stock deduction)";
 
         return Ok(new
         {
-            message = $"Successfully synced {syncedCount} new orders from all platforms",
-            syncedCount = syncedCount
+            message = $"Successfully synced {syncedCount} new orders from all platforms{statusNote}",
+            syncedCount = syncedCount,
+            skipStockProcessing = request?.SkipStockProcessing ?? false
         });
     }
 
@@ -156,13 +172,19 @@ public class OrdersController : ControllerBase
             userId,
             platformConnectionId,
             request?.StartDate,
-            request?.EndDate
+            request?.EndDate,
+            request?.SkipStockProcessing ?? false
         );
+
+        var statusNote = request?.SkipStockProcessing == true
+            ? " (marked as Skipped - stock will not be affected)"
+            : " (will be processed for stock deduction)";
 
         return Ok(new
         {
-            message = $"Successfully synced {syncedCount} new orders from the platform",
-            syncedCount = syncedCount
+            message = $"Successfully synced {syncedCount} new orders from the platform{statusNote}",
+            syncedCount = syncedCount,
+            skipStockProcessing = request?.SkipStockProcessing ?? false
         });
     }
 

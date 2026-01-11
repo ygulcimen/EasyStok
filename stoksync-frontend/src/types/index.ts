@@ -62,6 +62,7 @@ export interface ProductMapping {
   platformType: string;
   platformProductId: string;
   platformBarcode: string;
+  allocatedStock: number;
   currentStockOnPlatform: number;
   lastSyncedAt?: string;
 }
@@ -75,6 +76,16 @@ export interface PlatformConnection {
   createdAt: string;
 }
 
+// Internal processing status for orders
+export type InternalProcessingStatus =
+  | 'New'
+  | 'Processing'
+  | 'StockDeducted'
+  | 'StockRefunded'
+  | 'PartiallyProcessed'
+  | 'Skipped'
+  | 'Failed';
+
 export interface Order {
   id: number;
   platformOrderId: string;
@@ -83,6 +94,11 @@ export interface Order {
   platformType: string;
   orderDate: string;
   status: string;
+  // Internal processing status - tracks our system's handling of the order
+  internalStatus: InternalProcessingStatus;
+  processedAt?: string;
+  processedItemCount: number;
+  processingError?: string;
   totalAmount: number;
   customerName: string;
   customerEmail?: string;

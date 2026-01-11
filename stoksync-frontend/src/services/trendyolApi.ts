@@ -90,6 +90,18 @@ export const trendyolApi = {
     return response.data;
   },
 
+  // Delete all imported products from this platform
+  deleteProducts: async (platformConnectionId: number) => {
+    const response = await api.delete(`/TrendyolIntegration/${platformConnectionId}/products`);
+    return response.data;
+  },
+
+  // Re-sync products - removes existing mappings and re-imports with merge logic
+  resyncProducts: async (platformConnectionId: number) => {
+    const response = await api.post(`/TrendyolIntegration/${platformConnectionId}/resync-products`);
+    return response.data;
+  },
+
   // Sync stock to Trendyol
   syncStock: async (platformConnectionId: number, productIds?: number[]) => {
     const response = await api.post(`/TrendyolIntegration/${platformConnectionId}/sync-stock`, {

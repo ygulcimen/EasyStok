@@ -4,12 +4,12 @@ using StokSync.Core.DTOs;
 namespace StokSync.Infrastructure.Services;
 
 /// <summary>
-/// Fuzzy command parser for WhatsApp messages
+/// Fuzzy command parser for Telegram messages
 /// Handles typos, different word orders, and Turkish character variations
 /// </summary>
 public interface IFuzzyCommandParser
 {
-    WhatsAppCommand Parse(string message);
+    TelegramCommand Parse(string message);
 }
 
 public class FuzzyCommandParser : IFuzzyCommandParser
@@ -41,9 +41,9 @@ public class FuzzyCommandParser : IFuzzyCommandParser
         { "çıkar", new[] { "cikar", "çıkar", "cıkar", "çikar", "sil", "remove", "-", "düş", "dus", "azalt" } },
     };
 
-    public WhatsAppCommand Parse(string message)
+    public TelegramCommand Parse(string message)
     {
-        var command = new WhatsAppCommand
+        var command = new TelegramCommand
         {
             RawMessage = message,
             IsValid = false
@@ -191,7 +191,7 @@ public class FuzzyCommandParser : IFuzzyCommandParser
         return false;
     }
 
-    private WhatsAppCommand ParseStockCommand(string[] tokens, WhatsAppCommand command)
+    private TelegramCommand ParseStockCommand(string[] tokens, TelegramCommand command)
     {
         command.CommandType = "stok";
 
@@ -265,7 +265,7 @@ public class FuzzyCommandParser : IFuzzyCommandParser
         return command;
     }
 
-    private WhatsAppCommand TryParseAsStockCommand(string[] tokens, WhatsAppCommand command)
+    private TelegramCommand TryParseAsStockCommand(string[] tokens, TelegramCommand command)
     {
         // Try to detect patterns like:
         // "nike +10" or "nike 10 ekle" or "10 tane nike ekle" etc.

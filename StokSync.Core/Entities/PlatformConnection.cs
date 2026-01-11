@@ -26,6 +26,10 @@ public class PlatformConnection
 
     public DateTime? LastSyncAt { get; set; }
 
+    /// <summary>
+    /// Last time we fetched orders from this platform for stock deduction
+    /// Used for incremental order fetching (only fetch orders after this date)
+    /// </summary>
     public DateTime? LastOrderFetchAt { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

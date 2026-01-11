@@ -39,3 +39,56 @@ export const canUpdateTrendyolStatus = (order: { platformType: string; status: s
     (order.status === "Created" || order.status === "Approved")
   );
 };
+
+// Internal processing status helpers
+export type InternalStatusVariant = "success" | "warning" | "info" | "danger" | "default";
+
+export const getInternalStatusConfig = (internalStatus: string): {
+  variant: InternalStatusVariant;
+  label: string;
+  description: string;
+} => {
+  const statusMap: Record<string, { variant: InternalStatusVariant; label: string; description: string }> = {
+    New: {
+      variant: "warning",
+      label: "Yeni",
+      description: "Sipariş henüz işlenmedi"
+    },
+    Processing: {
+      variant: "info",
+      label: "İşleniyor",
+      description: "Stok düşme işlemi devam ediyor"
+    },
+    StockDeducted: {
+      variant: "success",
+      label: "Stok Düşüldü",
+      description: "Tüm ürünler için stok başarıyla düşüldü"
+    },
+    StockRefunded: {
+      variant: "info",
+      label: "Stok İade",
+      description: "İptal nedeniyle stok geri yüklendi"
+    },
+    PartiallyProcessed: {
+      variant: "warning",
+      label: "Kısmi İşlem",
+      description: "Bazı ürünler eşleştirilemedi"
+    },
+    Skipped: {
+      variant: "default",
+      label: "Atlandı",
+      description: "İşlem yapılması gerekmedi"
+    },
+    Failed: {
+      variant: "danger",
+      label: "Hata",
+      description: "İşlem sırasında hata oluştu"
+    }
+  };
+
+  return statusMap[internalStatus] || {
+    variant: "default",
+    label: internalStatus || "Bilinmiyor",
+    description: "Durum belirsiz"
+  };
+};

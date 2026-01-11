@@ -87,7 +87,7 @@ public class PlatformService : IPlatformService
         return connection;
     }
 
-    public async Task<PlatformConnection?> ConnectHepsiburadaAsync(int userId, string username, string password, string merchantId)
+    public async Task<PlatformConnection?> ConnectHepsiburadaAsync(int userId, string username, string password, string merchantId, string userAgent = "")
     {
         // Check if any connection already exists (active or inactive)
         var existingConnection = await _context.PlatformConnections
@@ -98,15 +98,25 @@ public class PlatformService : IPlatformService
             throw new InvalidOperationException("Hepsiburada connection already exists. Please disconnect first.");
         }
 
+        // TEST CONNECTION BEFORE SAVING - verify credentials work
+        var testResult = await _hepsiburadaService.TestConnectionAsync(username, password, merchantId, userAgent);
+        if (!testResult)
+        {
+            throw new InvalidOperationException("Hepsiburada bağlantısı başarısız. Lütfen bilgilerinizi kontrol edin.");
+        }
+
         // Encrypt credentials
         var encryptedUsername = _dataProtector.Protect(username);
         var encryptedPassword = _dataProtector.Protect(password);
         var encryptedMerchantId = _dataProtector.Protect(merchantId);
+        var encryptedUserAgent = _dataProtector.Protect(userAgent);
 
         if (existingConnection != null)
         {
             // Reactivate and update existing inactive connection
-            existingConnection.AccessToken = encryptedUsername + "|" + encryptedPassword;
+            // Use ::: as delimiter (safe, won't appear in Base64)
+            // Format: username:::password:::userAgent
+            existingConnection.AccessToken = encryptedUsername + ":::" + encryptedPassword + ":::" + encryptedUserAgent;
             existingConnection.RefreshToken = encryptedMerchantId;
             existingConnection.IsActive = true;
             existingConnection.CreatedAt = DateTime.UtcNow;
@@ -120,7 +130,9 @@ public class PlatformService : IPlatformService
         {
             UserId = userId,
             PlatformType = PlatformType.Hepsiburada,
-            AccessToken = encryptedUsername + "|" + encryptedPassword,
+            // Use ::: as delimiter (safe, won't appear in Base64)
+            // Format: username:::password:::userAgent
+            AccessToken = encryptedUsername + ":::" + encryptedPassword + ":::" + encryptedUserAgent,
             RefreshToken = encryptedMerchantId,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
@@ -128,8 +140,6 @@ public class PlatformService : IPlatformService
 
         _context.PlatformConnections.Add(connection);
         await _context.SaveChangesAsync();
-
-        // TODO: Test actual API connection in Week 2
 
         return connection;
     }
@@ -144,8 +154,32 @@ public class PlatformService : IPlatformService
             return false;
         }
 
-        // Mark as inactive instead of deleting (to preserve mappings)
-        connection.IsActive = false;
+        // Delete all related orders and their items
+        var orders = await _context.Orders
+            .Include(o => o.OrderItems)
+            .Where(o => o.PlatformConnectionId == connectionId)
+            .ToListAsync();
+
+        foreach (var order in orders)
+        {
+            _context.OrderItems.RemoveRange(order.OrderItems);
+        }
+        _context.Orders.RemoveRange(orders);
+
+        // Delete processed orders
+        var processedOrders = await _context.ProcessedOrders
+            .Where(po => po.PlatformConnectionId == connectionId)
+            .ToListAsync();
+        _context.ProcessedOrders.RemoveRange(processedOrders);
+
+        // Delete product mappings - Products are NEVER deleted, only mappings
+        var mappings = await _context.ProductMappings
+            .Where(pm => pm.PlatformConnectionId == connectionId)
+            .ToListAsync();
+        _context.ProductMappings.RemoveRange(mappings);
+
+        // Delete the platform connection
+        _context.PlatformConnections.Remove(connection);
         await _context.SaveChangesAsync();
 
         return true;
@@ -173,21 +207,45 @@ public class PlatformService : IPlatformService
 
         if (connection.PlatformType == PlatformType.Trendyol)
         {
-            credentials["ApiKey"] = _dataProtector.Unprotect(connection.AccessToken);
-            var parts = connection.RefreshToken?.Split('|') ?? Array.Empty<string>();
-            if (parts.Length == 2)
+            try
             {
-                credentials["ApiSecret"] = _dataProtector.Unprotect(parts[0]);
-                credentials["SupplierId"] = _dataProtector.Unprotect(parts[1]);
+                credentials["ApiKey"] = _dataProtector.Unprotect(connection.AccessToken);
+                var parts = connection.RefreshToken?.Split('|') ?? Array.Empty<string>();
+                if (parts.Length == 2)
+                {
+                    credentials["ApiSecret"] = _dataProtector.Unprotect(parts[0]);
+                    credentials["SupplierId"] = _dataProtector.Unprotect(parts[1]);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Decryption failed - credentials were encrypted with different keys
+                // This can happen after app restart or key rotation
+                throw new InvalidOperationException(
+                    "Platform kimlik bilgileri çözülemedi. Lütfen platformu yeniden bağlayın.", ex);
             }
         }
         else if (connection.PlatformType == PlatformType.Hepsiburada)
         {
-            var parts = connection.AccessToken?.Split('|') ?? Array.Empty<string>();
-            if (parts.Length == 2)
+            // Support both ::: (new) and | (old) delimiters
+            string[] parts;
+            if (connection.AccessToken?.Contains(":::") == true)
+            {
+                parts = connection.AccessToken.Split(new[] { ":::" }, StringSplitOptions.None);
+            }
+            else
+            {
+                parts = connection.AccessToken?.Split('|') ?? Array.Empty<string>();
+            }
+
+            if (parts.Length >= 2)
             {
                 credentials["Username"] = _dataProtector.Unprotect(parts[0]);
                 credentials["Password"] = _dataProtector.Unprotect(parts[1]);
+            }
+            if (parts.Length >= 3)
+            {
+                credentials["UserAgent"] = _dataProtector.Unprotect(parts[2]);
             }
             if (!string.IsNullOrEmpty(connection.RefreshToken))
             {

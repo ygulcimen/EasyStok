@@ -1,16 +1,14 @@
-import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUpDown, ArrowUp, ArrowDown, ShoppingCart } from "lucide-react";
 import type { Order } from "../../types";
 import OrderRow from "./OrderRow";
 
-type SortField = "orderNumber" | "orderDate" | "totalAmount" | "customerName" | null;
+type SortField = "orderDate" | "totalAmount" | null;
 
 interface OrdersTableProps {
   orders: Order[];
   sortField: SortField;
   sortDirection: "asc" | "desc";
   onSort: (field: SortField) => void;
-  onViewDetails: (order: Order) => void;
-  onUpdateStatus: (order: Order) => void;
 }
 
 export default function OrdersTable({
@@ -18,98 +16,98 @@ export default function OrdersTable({
   sortField,
   sortDirection,
   onSort,
-  onViewDetails,
-  onUpdateStatus,
 }: OrdersTableProps) {
   const getSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-4 h-4" />;
+      return <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />;
     }
     return sortDirection === "asc" ? (
-      <ArrowUp className="w-4 h-4" />
+      <ArrowUp className="w-3.5 h-3.5 text-purple-400" />
     ) : (
-      <ArrowDown className="w-4 h-4" />
+      <ArrowDown className="w-3.5 h-3.5 text-purple-400" />
     );
   };
 
   return (
-    <div className="overflow-x-auto rounded-xl border-2 border-gray-200 shadow-lg">
-      <table className="min-w-full bg-white">
-        <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
-          <tr>
-            {/* Order Number */}
-            <th className="p-4 text-left">
-              <button
-                onClick={() => onSort("orderNumber")}
-                className="flex items-center gap-2 font-bold text-gray-700 hover:text-purple-600 transition-colors"
-              >
-                <span>Sipariş No</span>
-                {getSortIcon("orderNumber")}
-              </button>
-            </th>
+    <div className="bg-white rounded-2xl border-2 border-slate-200 shadow-lg overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800">
+              {/* Expand Icon Column */}
+              <th className="px-4 py-4 w-12">
+                <span className="sr-only">Genişlet</span>
+              </th>
 
-            {/* Platform */}
-            <th className="p-4 text-left font-bold text-gray-700">Platform</th>
+              {/* Platform */}
+              <th className="px-4 py-4 text-left">
+                <span className="text-xs font-semibold text-white uppercase tracking-wider">
+                  Platform
+                </span>
+              </th>
 
-            {/* Order Date */}
-            <th className="p-4 text-left">
-              <button
-                onClick={() => onSort("orderDate")}
-                className="flex items-center gap-2 font-bold text-gray-700 hover:text-purple-600 transition-colors"
-              >
-                <span>Sipariş Tarihi</span>
-                {getSortIcon("orderDate")}
-              </button>
-            </th>
+              {/* Order Date */}
+              <th className="px-4 py-4 text-left">
+                <button
+                  onClick={() => onSort("orderDate")}
+                  className="group flex items-center gap-2 text-xs font-semibold text-white uppercase tracking-wider hover:text-purple-300 transition-colors"
+                >
+                  <span>Tarih</span>
+                  {getSortIcon("orderDate")}
+                </button>
+              </th>
 
-            {/* Customer Name */}
-            <th className="p-4 text-left">
-              <button
-                onClick={() => onSort("customerName")}
-                className="flex items-center gap-2 font-bold text-gray-700 hover:text-purple-600 transition-colors"
-              >
-                <span>Müşteri</span>
-                {getSortIcon("customerName")}
-              </button>
-            </th>
+              {/* Total Amount */}
+              <th className="px-4 py-4 text-right">
+                <button
+                  onClick={() => onSort("totalAmount")}
+                  className="group flex items-center justify-end gap-2 text-xs font-semibold text-white uppercase tracking-wider hover:text-purple-300 transition-colors w-full"
+                >
+                  <span>Tutar</span>
+                  {getSortIcon("totalAmount")}
+                </button>
+              </th>
 
-            {/* Total Amount */}
-            <th className="p-4 text-right">
-              <button
-                onClick={() => onSort("totalAmount")}
-                className="flex items-center justify-end gap-2 font-bold text-gray-700 hover:text-purple-600 transition-colors w-full"
-              >
-                <span>Toplam</span>
-                {getSortIcon("totalAmount")}
-              </button>
-            </th>
+              {/* Platform Status */}
+              <th className="px-4 py-4 text-center">
+                <span className="text-xs font-semibold text-white uppercase tracking-wider">
+                  Platform Durumu
+                </span>
+              </th>
 
-            {/* Status */}
-            <th className="p-4 text-center font-bold text-gray-700">Durum</th>
-
-            {/* Actions */}
-            <th className="p-4 text-center font-bold text-gray-700">İşlemler</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-200">
-          {orders.length === 0 ? (
-            <tr>
-              <td colSpan={7} className="p-8 text-center text-gray-500">
-                Sipariş bulunamadı
-              </td>
+              {/* Internal Status */}
+              <th className="px-4 py-4 text-center">
+                <span className="text-xs font-semibold text-white uppercase tracking-wider">
+                  Stok Durumu
+                </span>
+              </th>
             </tr>
-          ) : (
-            orders.map((order) => (
-              <OrderRow
-                key={order.id}
-                order={order}
-                onViewDetails={onViewDetails}
-                onUpdateStatus={onUpdateStatus}
-              />
-            ))
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {orders.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-12">
+                  <div className="flex flex-col items-center justify-center text-center">
+                    <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+                      <ShoppingCart className="w-8 h-8 text-slate-400" />
+                    </div>
+                    <p className="text-slate-500 font-medium">Sipariş bulunamadı</p>
+                    <p className="text-slate-400 text-sm mt-1">Filtreleri değiştirmeyi deneyin</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              orders.map((order, index) => (
+                <OrderRow
+                  key={order.id}
+                  order={order}
+                  index={index}
+                />
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

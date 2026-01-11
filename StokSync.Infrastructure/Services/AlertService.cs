@@ -11,7 +11,7 @@ public class AlertService : IAlertService
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<AlertService> _logger;
-    private readonly IWhatsAppService _whatsAppService;
+    private readonly ITelegramBotService _telegramBotService;
 
     // Alert thresholds
     private const int StockoutWarningDays = 7; // Warn when stock will run out in 7 days
@@ -19,11 +19,11 @@ public class AlertService : IAlertService
     public AlertService(
         ApplicationDbContext context,
         ILogger<AlertService> logger,
-        IWhatsAppService whatsAppService)
+        ITelegramBotService telegramBotService)
     {
         _context = context;
         _logger = logger;
-        _whatsAppService = whatsAppService;
+        _telegramBotService = telegramBotService;
     }
 
     public async Task<AlertListResponseDto> GetAlertsAsync(
@@ -289,31 +289,58 @@ public class AlertService : IAlertService
         await _context.SaveChangesAsync();
         _logger.LogInformation("Generated {Count} alerts for user {UserId}", alertsGenerated, userId);
 
-        // Send WhatsApp notifications for new alerts
-        if (newAlerts.Any() && user.WhatsAppAlertNotifications && !string.IsNullOrEmpty(user.PhoneNumber))
+        // Send Telegram notifications for new alerts
+        if (newAlerts.Any() && user.TelegramAlertNotifications && user.TelegramChatId.HasValue)
         {
             try
             {
-                // Send summary if multiple alerts, individual for single critical
-                if (newAlerts.Count == 1 && newAlerts[0].Severity == AlertSeverity.Critical)
+                var criticalAlerts = newAlerts.Where(a => a.Severity == AlertSeverity.Critical).ToList();
+                var warningAlerts = newAlerts.Where(a => a.Severity == AlertSeverity.Warning).ToList();
+
+                if (criticalAlerts.Any() || warningAlerts.Any())
                 {
-                    await _whatsAppService.SendAlertNotificationAsync(user, newAlerts[0]);
-                }
-                else if (newAlerts.Any(a => a.Severity == AlertSeverity.Critical || a.Severity == AlertSeverity.Warning))
-                {
-                    await _whatsAppService.SendAlertSummaryAsync(user, newAlerts);
+                    var message = FormatAlertNotificationMessage(criticalAlerts, warningAlerts);
+                    await _telegramBotService.SendMessageAsync(user.TelegramChatId.Value, message);
                 }
 
-                _logger.LogInformation("WhatsApp alert notification sent to user {UserId}", userId);
+                _logger.LogInformation("Telegram alert notification sent to user {UserId}", userId);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to send WhatsApp alert notification to user {UserId}", userId);
-                // Don't fail alert generation if WhatsApp notification fails
+                _logger.LogError(ex, "Failed to send Telegram alert notification to user {UserId}", userId);
+                // Don't fail alert generation if Telegram notification fails
             }
         }
 
         return alertsGenerated;
+    }
+
+    private string FormatAlertNotificationMessage(List<StockAlert> criticalAlerts, List<StockAlert> warningAlerts)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("🔔 *Stok Uyarıları*\n");
+
+        if (criticalAlerts.Any())
+        {
+            sb.AppendLine("🔴 *Kritik:*");
+            foreach (var alert in criticalAlerts)
+            {
+                sb.AppendLine($"• {alert.Product?.Name ?? "Ürün"}: {alert.Message}");
+            }
+            sb.AppendLine();
+        }
+
+        if (warningAlerts.Any())
+        {
+            sb.AppendLine("🟡 *Uyarı:*");
+            foreach (var alert in warningAlerts)
+            {
+                sb.AppendLine($"• {alert.Product?.Name ?? "Ürün"}: {alert.Message}");
+            }
+        }
+
+        sb.AppendLine("\n_/dusukstok yazarak tüm düşük stokları görebilirsiniz._");
+        return sb.ToString();
     }
 
     public async Task<int> GenerateAlertsForAllUsersAsync()

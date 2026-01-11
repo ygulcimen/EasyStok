@@ -166,6 +166,7 @@ public class ProductService : IProductService
 
     public async Task<bool> DeleteProductAsync(int productId, int userId)
     {
+        // First verify product exists and belongs to user
         var product = await _context.Products
             .FirstOrDefaultAsync(p => p.Id == productId && p.UserId == userId);
 
@@ -174,10 +175,99 @@ public class ProductService : IProductService
             return false;
         }
 
+        // Use EF Core's ExecuteDeleteAsync for efficient bulk deletes
+        await _context.ProductMappings
+            .Where(pm => pm.ProductId == productId)
+            .ExecuteDeleteAsync();
+
+        await _context.StockMovements
+            .Where(sm => sm.ProductId == productId)
+            .ExecuteDeleteAsync();
+
+        await _context.StockAlerts
+            .Where(sa => sa.ProductId == productId)
+            .ExecuteDeleteAsync();
+
+        await _context.ProcessedOrders
+            .Where(po => po.ProductId == productId)
+            .ExecuteDeleteAsync();
+
+        await _context.SyncLogs
+            .Where(sl => sl.ProductId == productId)
+            .ExecuteDeleteAsync();
+
+        await _context.UserRecentProducts
+            .Where(urp => urp.ProductId == productId)
+            .ExecuteDeleteAsync();
+
+        // Set OrderItems.ProductId to null (nullable FK)
+        await _context.OrderItems
+            .Where(oi => oi.ProductId == productId)
+            .ExecuteUpdateAsync(s => s.SetProperty(oi => oi.ProductId, (int?)null));
+
+        // Finally delete the product
         _context.Products.Remove(product);
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task<(int DeletedCount, int FailedCount, List<int> FailedIds)> BulkDeleteProductsAsync(List<int> productIds, int userId)
+    {
+        if (productIds == null || productIds.Count == 0)
+        {
+            return (0, 0, new List<int>());
+        }
+
+        // Verify all products belong to this user
+        var validProductIds = await _context.Products
+            .Where(p => productIds.Contains(p.Id) && p.UserId == userId)
+            .Select(p => p.Id)
+            .ToListAsync();
+
+        var invalidIds = productIds.Except(validProductIds).ToList();
+
+        if (validProductIds.Count == 0)
+        {
+            return (0, productIds.Count, productIds);
+        }
+
+        // Bulk delete all related entities using ExecuteDeleteAsync (single SQL per table)
+        await _context.ProductMappings
+            .Where(pm => validProductIds.Contains(pm.ProductId))
+            .ExecuteDeleteAsync();
+
+        await _context.StockMovements
+            .Where(sm => validProductIds.Contains(sm.ProductId))
+            .ExecuteDeleteAsync();
+
+        await _context.StockAlerts
+            .Where(sa => validProductIds.Contains(sa.ProductId))
+            .ExecuteDeleteAsync();
+
+        await _context.ProcessedOrders
+            .Where(po => validProductIds.Contains(po.ProductId))
+            .ExecuteDeleteAsync();
+
+        await _context.SyncLogs
+            .Where(sl => sl.ProductId.HasValue && validProductIds.Contains(sl.ProductId.Value))
+            .ExecuteDeleteAsync();
+
+        await _context.UserRecentProducts
+            .Where(urp => validProductIds.Contains(urp.ProductId))
+            .ExecuteDeleteAsync();
+
+        // Set OrderItems.ProductId to null (nullable FK)
+        await _context.OrderItems
+            .Where(oi => oi.ProductId.HasValue && validProductIds.Contains(oi.ProductId.Value))
+            .ExecuteUpdateAsync(s => s.SetProperty(oi => oi.ProductId, (int?)null));
+
+        // Finally bulk delete the products
+        var deletedCount = await _context.Products
+            .Where(p => validProductIds.Contains(p.Id))
+            .ExecuteDeleteAsync();
+
+        return (deletedCount, invalidIds.Count, invalidIds);
     }
 
     public async Task<ProductMapping?> AddProductMappingAsync(int productId, int userId, int platformConnectionId, string platformProductId, string? platformBarcode)
@@ -209,13 +299,15 @@ public class ProductService : IProductService
             throw new InvalidOperationException("Mapping already exists for this product and platform");
         }
 
+        // Set AllocatedStock to product's MasterStock by default
         var mapping = new ProductMapping
         {
             ProductId = productId,
             PlatformConnectionId = platformConnectionId,
             PlatformProductId = platformProductId,
             PlatformBarcode = platformBarcode,
-            CurrentStockOnPlatform = 0,
+            AllocatedStock = product.MasterStock,
+            CurrentStockOnPlatform = product.MasterStock,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -320,21 +412,42 @@ public class ProductService : IProductService
                 }
                 else if (mapping.PlatformConnection.PlatformType == PlatformType.Hepsiburada)
                 {
-                    // Decrypt credentials
-                    var credParts = mapping.PlatformConnection.AccessToken?.Split('|') ?? Array.Empty<string>();
-                    if (credParts.Length == 2)
+                    // Decrypt credentials - support both ::: (new) and | (old) delimiters
+                    string[] credParts;
+                    if (mapping.PlatformConnection.AccessToken?.Contains(":::") == true)
+                    {
+                        credParts = mapping.PlatformConnection.AccessToken.Split(new[] { ":::" }, StringSplitOptions.None);
+                    }
+                    else
+                    {
+                        credParts = mapping.PlatformConnection.AccessToken?.Split('|') ?? Array.Empty<string>();
+                    }
+
+                    if (credParts.Length >= 2)
                     {
                         var username = _dataProtector.Unprotect(credParts[0]);
                         var password = _dataProtector.Unprotect(credParts[1]);
                         var merchantId = _dataProtector.Unprotect(mapping.PlatformConnection.RefreshToken ?? "");
+                        var userAgent = credParts.Length >= 3 ? _dataProtector.Unprotect(credParts[2]) : "";
 
                         // Call Hepsiburada API
+                        // PlatformProductId = HepsiburadaSku, PlatformBarcode = MerchantSku
+                        var hepsiburadaSku = mapping.PlatformProductId;
+                        var merchantSku = mapping.PlatformBarcode ?? mapping.PlatformProductId;
+
+                        // Get price from product for Hepsiburada (required field)
+                        var price = product.SalePrice ?? 0;
+
                         success = await _hepsiburadaService.UpdateStockAsync(
                             username,
                             password,
                             merchantId,
-                            mapping.PlatformProductId,
-                            targetStock
+                            hepsiburadaSku,
+                            merchantSku,
+                            targetStock,
+                            price,
+                            3, // DispatchTime default 3 days
+                            userAgent
                         );
 
                         if (success)
@@ -388,5 +501,45 @@ public class ProductService : IProductService
 
         await _context.SaveChangesAsync();
         return allSucceeded;
+    }
+
+    public async Task<int> DeleteProductsByPlatformConnectionAsync(int userId, int platformConnectionId)
+    {
+        // DEPRECATED: This method deletes products which we no longer want to do
+        // Use RemoveMappingsByPlatformConnectionAsync instead
+        // Keeping for backward compatibility but just removing mappings now
+        return await RemoveMappingsByPlatformConnectionAsync(userId, platformConnectionId);
+    }
+
+    public async Task<int> RemoveMappingsByPlatformConnectionAsync(int userId, int platformConnectionId)
+    {
+        // Only remove the mappings - Products are user's inventory and should NEVER be deleted
+        // Products stay in the system as user's inventory items
+        var deletedCount = await _context.ProductMappings
+            .Where(pm => pm.PlatformConnectionId == platformConnectionId &&
+                        _context.Products.Any(p => p.Id == pm.ProductId && p.UserId == userId))
+            .ExecuteDeleteAsync();
+
+        return deletedCount;
+    }
+
+    public async Task<List<Product>> CreateProductsBatchAsync(List<Product> products)
+    {
+        if (products.Count == 0)
+            return products;
+
+        _context.Products.AddRange(products);
+        await _context.SaveChangesAsync();
+
+        return products;
+    }
+
+    public async Task CreateProductMappingsBatchAsync(List<ProductMapping> mappings)
+    {
+        if (mappings.Count == 0)
+            return;
+
+        _context.ProductMappings.AddRange(mappings);
+        await _context.SaveChangesAsync();
     }
 }

@@ -21,6 +21,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<StockMovement> StockMovements { get; set; }
     public DbSet<StockAlert> StockAlerts { get; set; }
+    public DbSet<UserRecentProduct> UserRecentProducts { get; set; }
+    public DbSet<TelegramConversationState> TelegramConversationStates { get; set; }
+    public DbSet<ProcessedOrder> ProcessedOrders { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -190,6 +193,63 @@ public class ApplicationDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(sa => sa.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // UserRecentProduct configuration
+        modelBuilder.Entity<UserRecentProduct>(entity =>
+        {
+            entity.HasIndex(e => new { e.UserId, e.ProductId }).IsUnique();
+            entity.HasIndex(e => new { e.UserId, e.AccessedAt });
+            entity.Property(e => e.AccessedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(urp => urp.User)
+                .WithMany(u => u.RecentProducts)
+                .HasForeignKey(urp => urp.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(urp => urp.Product)
+                .WithMany()
+                .HasForeignKey(urp => urp.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // TelegramConversationState configuration
+        modelBuilder.Entity<TelegramConversationState>(entity =>
+        {
+            entity.HasIndex(e => e.ChatId).IsUnique();
+            entity.Property(e => e.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(tcs => tcs.User)
+                .WithMany()
+                .HasForeignKey(tcs => tcs.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ProcessedOrder configuration
+        modelBuilder.Entity<ProcessedOrder>(entity =>
+        {
+            // Unique constraint: one order per platform can only be processed once per product
+            entity.HasIndex(e => new { e.PlatformConnectionId, e.PlatformOrderId, e.ProductId }).IsUnique();
+            entity.HasIndex(e => new { e.UserId, e.ProcessedAt });
+            entity.HasIndex(e => e.OrderStatus);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.ProcessedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(po => po.User)
+                .WithMany()
+                .HasForeignKey(po => po.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(po => po.Product)
+                .WithMany()
+                .HasForeignKey(po => po.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(po => po.PlatformConnection)
+                .WithMany()
+                .HasForeignKey(po => po.PlatformConnectionId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

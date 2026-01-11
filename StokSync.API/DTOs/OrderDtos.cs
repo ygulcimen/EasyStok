@@ -10,6 +10,13 @@ public class OrderResponse
     public string PlatformType { get; set; } = string.Empty;
     public DateTime OrderDate { get; set; }
     public string Status { get; set; } = string.Empty;
+
+    // Internal processing status
+    public string InternalStatus { get; set; } = string.Empty;
+    public DateTime? ProcessedAt { get; set; }
+    public int ProcessedItemCount { get; set; }
+    public string? ProcessingError { get; set; }
+
     public decimal TotalAmount { get; set; }
     public string CustomerName { get; set; } = string.Empty;
     public string? CustomerEmail { get; set; }
@@ -36,6 +43,12 @@ public class SyncOrdersRequest
 {
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+
+    /// <summary>
+    /// If true, fetched orders will be marked as 'Skipped' and won't trigger stock deduction.
+    /// Use this for historical/testing fetches where stock is already synced from platform import.
+    /// </summary>
+    public bool SkipStockProcessing { get; set; } = false;
 }
 
 // ============================================

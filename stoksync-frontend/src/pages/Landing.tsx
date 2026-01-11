@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Package,
-  MessageCircle,
+  Send,
   Zap,
   Bell,
   Shield,
@@ -14,7 +14,6 @@ import {
   ChevronRight,
   Headphones,
   Mail,
-  Phone,
   Clock,
 } from "lucide-react";
 
@@ -35,7 +34,7 @@ export default function Landing() {
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-2 rounded-lg">
+              <div className="bg-gradient-to-br from-blue-500 to-cyan-600 p-2 rounded-lg">
                 <Package className="w-5 h-5 text-white" />
               </div>
               <span className="text-xl font-bold text-white">EasyStok</span>
@@ -56,10 +55,10 @@ export default function Landing() {
                 Fiyatlandırma
               </button>
               <button
-                onClick={() => scrollToSection("whatsapp")}
+                onClick={() => scrollToSection("telegram")}
                 className="text-slate-400 hover:text-white transition-colors text-sm font-medium"
               >
-                WhatsApp
+                Telegram
               </button>
               <button
                 onClick={() => scrollToSection("support")}
@@ -79,7 +78,7 @@ export default function Landing() {
               </button>
               <button
                 onClick={() => navigate("/pricing")}
-                className="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all"
+                className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all"
               >
                 Hemen Başla
               </button>
@@ -116,10 +115,10 @@ export default function Landing() {
                 Fiyatlandırma
               </button>
               <button
-                onClick={() => scrollToSection("whatsapp")}
+                onClick={() => scrollToSection("telegram")}
                 className="block w-full text-left text-slate-300 hover:text-white py-2 text-sm font-medium"
               >
-                WhatsApp
+                Telegram
               </button>
               <div className="pt-3 border-t border-slate-800 space-y-2">
                 <button
@@ -130,7 +129,7 @@ export default function Landing() {
                 </button>
                 <button
                   onClick={() => navigate("/pricing")}
-                  className="block w-full bg-green-600 hover:bg-green-500 text-white py-2 rounded-lg text-sm font-medium"
+                  className="block w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg text-sm font-medium"
                 >
                   Hemen Başla
                 </button>
@@ -144,26 +143,26 @@ export default function Landing() {
       <section className="pt-32 pb-20 relative overflow-hidden">
         {/* Background Effects */}
         <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-green-500/20 rounded-full blur-[120px]"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-emerald-500/15 rounded-full blur-[100px]"></div>
+          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-[120px]"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-cyan-500/15 rounded-full blur-[100px]"></div>
         </div>
 
         {/* Grid Pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:60px_60px]"></div>
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(59,130,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.03)_1px,transparent_1px)] bg-[size:60px_60px]"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-4xl mx-auto">
             {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 px-4 py-2 rounded-full text-sm font-medium mb-8">
-              <MessageCircle className="w-4 h-4" />
-              Türkiye'nin İlk WhatsApp-Native Stok Yönetimi
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 px-4 py-2 rounded-full text-sm font-medium mb-8">
+              <Send className="w-4 h-4" />
+              Türkiye'nin İlk Telegram-Native Stok Yönetimi
             </div>
 
             {/* Headline */}
             <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
-              WhatsApp'tan
+              Telegram'dan
               <br />
-              <span className="bg-gradient-to-r from-green-400 via-emerald-400 to-green-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">
                 Stok Yönet
               </span>
             </h1>
@@ -177,34 +176,34 @@ export default function Landing() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => navigate("/pricing")}
-                className="bg-green-600 hover:bg-green-500 text-white px-8 py-4 rounded-xl text-lg font-semibold transition-all shadow-lg shadow-green-500/25 flex items-center justify-center gap-2 group"
+                className="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl text-lg font-semibold transition-all shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 group"
               >
                 Planları İncele
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
               <a
-                href="https://wa.me/905XXXXXXXXX?text=Merhaba!%20EasyStok%20hakkında%20bilgi%20almak%20istiyorum."
+                href="https://t.me/EasyStokBot"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-[#25D366] hover:bg-[#20BD5A] text-white px-8 py-4 rounded-xl text-lg font-semibold transition-all shadow-lg shadow-green-500/25 flex items-center justify-center gap-2 group"
+                className="bg-slate-700 hover:bg-slate-600 text-white px-8 py-4 rounded-xl text-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 group border border-slate-600"
               >
-                <MessageCircle className="w-5 h-5" />
-                WhatsApp'tan Başla
+                <Send className="w-5 h-5" />
+                Telegram'dan Başla
               </a>
             </div>
 
             {/* Trust Indicators */}
             <div className="mt-12 flex flex-wrap justify-center gap-8 text-slate-500 text-sm">
               <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
+                <Check className="w-4 h-4 text-blue-500" />
                 Kolay kurulum
               </div>
               <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
+                <Check className="w-4 h-4 text-blue-500" />
                 Anında başlat
               </div>
               <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
+                <Check className="w-4 h-4 text-blue-500" />
                 İstediğin zaman iptal et
               </div>
             </div>
@@ -212,15 +211,15 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* WhatsApp Demo Section */}
-      <section id="whatsapp" className="py-20 relative">
+      {/* Telegram Demo Section */}
+      <section id="telegram" className="py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             {/* Left - Content */}
             <div>
-              <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm font-medium mb-6">
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp Entegrasyonu
+              <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-sm font-medium mb-6">
+                <Send className="w-4 h-4" />
+                Telegram Entegrasyonu
               </div>
 
               <h2 className="text-4xl font-bold text-white mb-6">
@@ -228,24 +227,24 @@ export default function Landing() {
               </h2>
 
               <p className="text-lg text-slate-400 mb-8">
-                Uygulama açmaya gerek yok. WhatsApp'tan mesaj at, stoğunuzu
+                Uygulama açmaya gerek yok. Telegram'dan mesaj at, stoğunuzu
                 anında güncelleyin. Trendyol ve Hepsiburada ile otomatik
                 senkronize olur.
               </p>
 
               <div className="space-y-4">
                 {[
-                  { cmd: "stok NIKE-001", desc: "Stok durumunu sorgula" },
-                  { cmd: "stok NIKE-001 +10", desc: "10 adet stok ekle" },
-                  { cmd: "stok NIKE-001 -5", desc: "5 adet stok düş" },
-                  { cmd: "stoklar", desc: "Düşük stoklu ürünleri listele" },
+                  { cmd: "/stok NIKE-001", desc: "Stok durumunu sorgula" },
+                  { cmd: "/ekle NIKE-001 10", desc: "10 adet stok ekle" },
+                  { cmd: "/dus NIKE-001 5", desc: "5 adet stok düş" },
+                  { cmd: "/dusukstok", desc: "Düşük stoklu ürünleri listele" },
                 ].map((item, index) => (
                   <div key={index} className="flex items-center gap-4">
-                    <div className="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center text-green-400 font-bold text-sm">
+                    <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center text-blue-400 font-bold text-sm">
                       {index + 1}
                     </div>
                     <div>
-                      <code className="text-green-400 font-mono text-sm bg-slate-800 px-2 py-1 rounded">
+                      <code className="text-blue-400 font-mono text-sm bg-slate-800 px-2 py-1 rounded">
                         {item.cmd}
                       </code>
                       <span className="text-slate-500 ml-3 text-sm">
@@ -257,18 +256,18 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* Right - WhatsApp Mockup */}
+            {/* Right - Telegram Mockup */}
             <div className="relative">
               <div className="bg-slate-800/50 backdrop-blur-sm rounded-3xl p-6 border border-slate-700/50 max-w-sm mx-auto">
                 {/* Phone Header */}
-                <div className="bg-green-600 text-white p-4 rounded-t-2xl -mx-6 -mt-6 mb-4">
+                <div className="bg-[#0088cc] text-white p-4 rounded-t-2xl -mx-6 -mt-6 mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
                       <Package className="w-6 h-6" />
                     </div>
                     <div>
                       <p className="font-semibold">EasyStok Bot</p>
-                      <p className="text-xs text-green-100">online</p>
+                      <p className="text-xs text-blue-100">bot</p>
                     </div>
                   </div>
                 </div>
@@ -276,38 +275,38 @@ export default function Landing() {
                 {/* Chat Messages */}
                 <div className="space-y-3">
                   <div className="flex justify-end">
-                    <div className="bg-green-600 text-white px-4 py-2 rounded-2xl rounded-tr-md text-sm max-w-[80%]">
-                      stok NIKE-001 +50
+                    <div className="bg-[#0088cc] text-white px-4 py-2 rounded-2xl rounded-tr-md text-sm max-w-[80%]">
+                      /ekle NIKE-001 50
                     </div>
                   </div>
                   <div className="flex justify-start">
                     <div className="bg-slate-700 text-white px-4 py-2 rounded-2xl rounded-tl-md text-sm max-w-[80%]">
-                      <p className="text-green-400 font-medium">
-                        Stok Güncellendi!
+                      <p className="text-blue-400 font-medium">
+                        ✅ Stok Güncellendi!
                       </p>
                       <p className="text-slate-300 mt-1">Nike Air Max 90</p>
                       <p className="text-slate-400 text-xs mt-1">
                         Önceki: 48 → Yeni: 98
                       </p>
                       <p className="text-slate-400 text-xs">
-                        Trendyol: Senkronize
+                        🔄 Trendyol: Senkronize
                       </p>
                     </div>
                   </div>
                   <div className="flex justify-end">
-                    <div className="bg-green-600 text-white px-4 py-2 rounded-2xl rounded-tr-md text-sm max-w-[80%]">
-                      stoklar
+                    <div className="bg-[#0088cc] text-white px-4 py-2 rounded-2xl rounded-tr-md text-sm max-w-[80%]">
+                      /dusukstok
                     </div>
                   </div>
                   <div className="flex justify-start">
                     <div className="bg-slate-700 text-white px-4 py-2 rounded-2xl rounded-tl-md text-sm max-w-[80%]">
                       <p className="text-yellow-400 font-medium">
-                        Düşük Stoklar (2)
+                        ⚠️ Düşük Stoklar (2)
                       </p>
                       <p className="text-slate-300 mt-1 text-xs">
-                        ADID-002: 3 adet
+                        📦 ADID-002: 3 adet
                       </p>
-                      <p className="text-slate-300 text-xs">PUMA-005: 5 adet</p>
+                      <p className="text-slate-300 text-xs">📦 PUMA-005: 5 adet</p>
                     </div>
                   </div>
                 </div>
@@ -332,9 +331,9 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
-                icon: MessageCircle,
-                title: "WhatsApp Entegrasyonu",
-                desc: "Uygulama açmaya gerek yok. WhatsApp'tan mesaj at, stoğunu güncelle.",
+                icon: Send,
+                title: "Telegram Entegrasyonu",
+                desc: "Uygulama açmaya gerek yok. Telegram'dan mesaj at, stoğunu güncelle.",
               },
               {
                 icon: Zap,
@@ -364,10 +363,10 @@ export default function Landing() {
             ].map((feature, index) => (
               <div
                 key={index}
-                className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 hover:border-green-500/30 transition-all group"
+                className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 hover:border-blue-500/30 transition-all group"
               >
-                <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-green-500/20 transition-colors">
-                  <feature.icon className="w-6 h-6 text-green-500" />
+                <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-500/20 transition-colors">
+                  <feature.icon className="w-6 h-6 text-blue-500" />
                 </div>
                 <h3 className="text-xl font-semibold text-white mb-2">
                   {feature.title}
@@ -410,7 +409,7 @@ export default function Landing() {
             ].map((item, index) => (
               <div
                 key={index}
-                className="bg-slate-800/30 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 text-center hover:border-green-500/30 transition-all"
+                className="bg-slate-800/30 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 text-center hover:border-blue-500/30 transition-all"
               >
                 <div className="text-4xl mb-3">{item.emoji}</div>
                 <h3 className="text-lg font-semibold text-white mb-1">
@@ -448,7 +447,7 @@ export default function Landing() {
               </p>
               <ul className="space-y-3 mb-8">
                 {[
-                  "WhatsApp stok yonetimi",
+                  "Telegram stok yonetimi",
                   "Sinirsiz urun",
                   "Dusuk stok uyarilari",
                   "Temel raporlar",
@@ -458,7 +457,7 @@ export default function Landing() {
                     key={i}
                     className="flex items-center gap-2 text-slate-300 text-sm"
                   >
-                    <Check className="w-4 h-4 text-green-500" />
+                    <Check className="w-4 h-4 text-blue-500" />
                     {item}
                   </li>
                 ))}
@@ -472,8 +471,8 @@ export default function Landing() {
             </div>
 
             {/* Pro */}
-            <div className="bg-gradient-to-b from-green-500/10 to-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border-2 border-green-500/50 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-green-500 text-white px-4 py-1 rounded-full text-sm font-medium">
+            <div className="bg-gradient-to-b from-blue-500/10 to-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border-2 border-blue-500/50 relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-500 text-white px-4 py-1 rounded-full text-sm font-medium">
                 En Populer
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
@@ -497,14 +496,14 @@ export default function Landing() {
                     key={i}
                     className="flex items-center gap-2 text-slate-300 text-sm"
                   >
-                    <Check className="w-4 h-4 text-green-500" />
+                    <Check className="w-4 h-4 text-blue-500" />
                     {item}
                   </li>
                 ))}
               </ul>
               <button
                 onClick={() => navigate("/register?plan=Pro")}
-                className="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-green-500/25"
+                className="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-blue-500/25"
               >
                 Basla
               </button>
@@ -517,7 +516,7 @@ export default function Landing() {
       <section id="support" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 px-4 py-2 rounded-full text-sm font-medium mb-6">
               <Headphones className="w-4 h-4" />
               7/24 Destek
             </div>
@@ -531,23 +530,23 @@ export default function Landing() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {/* WhatsApp Support */}
+            {/* Telegram Support */}
             <a
-              href="https://wa.me/905XXXXXXXXX"
+              href="https://t.me/EasyStokDestek"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 hover:border-green-500/50 transition-all group text-center"
+              className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 hover:border-blue-500/50 transition-all group text-center"
             >
-              <div className="w-16 h-16 bg-green-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-green-500/20 transition-colors">
-                <MessageCircle className="w-8 h-8 text-green-500" />
+              <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-500/20 transition-colors">
+                <Send className="w-8 h-8 text-blue-500" />
               </div>
               <h3 className="text-xl font-semibold text-white mb-2">
-                WhatsApp Destek
+                Telegram Destek
               </h3>
               <p className="text-slate-400 mb-4">
                 En hızlı iletişim yolu. Anında yanıt alın.
               </p>
-              <span className="text-green-400 font-medium flex items-center justify-center gap-2">
+              <span className="text-blue-400 font-medium flex items-center justify-center gap-2">
                 Mesaj Gönder
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </span>
@@ -556,10 +555,10 @@ export default function Landing() {
             {/* Email Support */}
             <a
               href="mailto:destek@easystok.com"
-              className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 hover:border-green-500/50 transition-all group text-center"
+              className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 hover:border-blue-500/50 transition-all group text-center"
             >
-              <div className="w-16 h-16 bg-green-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-green-500/20 transition-colors">
-                <Mail className="w-8 h-8 text-green-500" />
+              <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-500/20 transition-colors">
+                <Mail className="w-8 h-8 text-blue-500" />
               </div>
               <h3 className="text-xl font-semibold text-white mb-2">
                 E-posta Destek
@@ -567,31 +566,31 @@ export default function Landing() {
               <p className="text-slate-400 mb-4">
                 Detaylı sorularınız için bize yazın.
               </p>
-              <span className="text-green-400 font-medium">
+              <span className="text-blue-400 font-medium">
                 destek@easystok.com
               </span>
             </a>
 
             {/* Response Time */}
             <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-8 border border-slate-700/50 text-center">
-              <div className="w-16 h-16 bg-green-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Clock className="w-8 h-8 text-green-500" />
+              <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Clock className="w-8 h-8 text-blue-500" />
               </div>
               <h3 className="text-xl font-semibold text-white mb-2">
                 Hızlı Yanıt
               </h3>
               <p className="text-slate-400 mb-4">Ortalama yanıt süremiz</p>
-              <span className="text-3xl font-bold text-green-400">
+              <span className="text-3xl font-bold text-blue-400">
                 &lt; 2 saat
               </span>
             </div>
           </div>
 
           {/* Support Promise */}
-          <div className="mt-12 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-2xl p-8 border border-green-500/20 max-w-3xl mx-auto">
+          <div className="mt-12 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-2xl p-8 border border-blue-500/20 max-w-3xl mx-auto">
             <div className="flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
-              <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center flex-shrink-0">
-                <Headphones className="w-10 h-10 text-green-400" />
+              <div className="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                <Headphones className="w-10 h-10 text-blue-400" />
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-white mb-2">
@@ -611,18 +610,18 @@ export default function Landing() {
       {/* CTA Section */}
       <section className="py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-r from-green-600 to-emerald-600 rounded-3xl p-12 text-center relative overflow-hidden">
+          <div className="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-3xl p-12 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:30px_30px]"></div>
             <div className="relative z-10">
               <h2 className="text-4xl font-bold text-white mb-4">
                 Stok Yönetimini Kolaylaştır
               </h2>
-              <p className="text-xl text-green-100 mb-8">
+              <p className="text-xl text-blue-100 mb-8">
                 İşletmenize uygun planı seçin ve hemen başlatın.
               </p>
               <button
                 onClick={() => navigate("/pricing")}
-                className="bg-white text-green-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all shadow-lg inline-flex items-center gap-2 group"
+                className="bg-white text-blue-600 px-8 py-4 rounded-xl text-lg font-semibold hover:bg-gray-100 transition-all shadow-lg inline-flex items-center gap-2 group"
               >
                 Planları İncele
                 <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -638,13 +637,13 @@ export default function Landing() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2 mb-4">
-                <div className="bg-gradient-to-br from-green-500 to-emerald-600 p-2 rounded-lg">
+                <div className="bg-gradient-to-br from-blue-500 to-cyan-600 p-2 rounded-lg">
                   <Package className="w-5 h-5 text-white" />
                 </div>
                 <span className="text-xl font-bold text-white">EasyStok</span>
               </div>
               <p className="text-slate-500 text-sm">
-                WhatsApp'tan stok yönetimi. Bu kadar basit.
+                Telegram'dan stok yönetimi. Bu kadar basit.
               </p>
             </div>
             <div>
@@ -668,10 +667,10 @@ export default function Landing() {
                 </li>
                 <li>
                   <button
-                    onClick={() => scrollToSection("whatsapp")}
+                    onClick={() => scrollToSection("telegram")}
                     className="hover:text-white transition-colors"
                   >
-                    WhatsApp
+                    Telegram
                   </button>
                 </li>
               </ul>
@@ -689,12 +688,12 @@ export default function Landing() {
                 </li>
                 <li>
                   <a
-                    href="https://wa.me/905XXXXXXXXX"
+                    href="https://t.me/EasyStokDestek"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-white transition-colors"
                   >
-                    WhatsApp Destek
+                    Telegram Destek
                   </a>
                 </li>
                 <li>

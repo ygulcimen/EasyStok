@@ -95,7 +95,8 @@ public class PlatformsController : ControllerBase
                 userId,
                 request.Username,
                 request.Password,
-                request.MerchantId
+                request.MerchantId,
+                request.UserAgent
             );
 
             if (connection == null)

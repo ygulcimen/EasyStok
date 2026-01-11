@@ -4,7 +4,7 @@ import Layout from '../components/layout/Layout';
 import type { PlatformConnection } from '../types';
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState<'profile' | 'company' | 'platforms' | 'whatsapp' | 'notifications' | 'password'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'company' | 'platforms' | 'telegram' | 'notifications' | 'password'>('profile');
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -32,7 +32,7 @@ export default function Settings() {
 
   // Notification preferences state
   const [notifications, setNotifications] = useState({
-    whatsAppAlertNotifications: true,
+    telegramAlertNotifications: true,
     emailAlertNotifications: true,
     notifyCriticalAlerts: true,
     notifyWarningAlerts: true,
@@ -42,9 +42,23 @@ export default function Settings() {
   // Platform credentials state
   const [platforms, setPlatforms] = useState<PlatformConnection[]>([]);
 
+  // Telegram state
+  const [telegramStatus, setTelegramStatus] = useState<{
+    isConnected: boolean;
+    username?: string;
+    connectedAt?: string;
+  } | null>(null);
+  const [telegramLinkCode, setTelegramLinkCode] = useState<{
+    code: string;
+    expiresAt: string;
+    deepLink: string;
+  } | null>(null);
+  const [telegramLoading, setTelegramLoading] = useState(false);
+
   useEffect(() => {
     loadProfile();
     loadPlatforms();
+    loadTelegramStatus();
   }, []);
 
   const loadProfile = async () => {
@@ -61,7 +75,7 @@ export default function Settings() {
         taxOffice: data.taxOffice || '',
       });
       setNotifications({
-        whatsAppAlertNotifications: data.whatsAppAlertNotifications ?? true,
+        telegramAlertNotifications: data.telegramAlertNotifications ?? true,
         emailAlertNotifications: data.emailAlertNotifications ?? true,
         notifyCriticalAlerts: data.notifyCriticalAlerts ?? true,
         notifyWarningAlerts: data.notifyWarningAlerts ?? true,
@@ -80,6 +94,52 @@ export default function Settings() {
       setPlatforms(data);
     } catch (error: any) {
       showMessage('error', error.response?.data?.message || 'Failed to load platforms');
+    }
+  };
+
+  const loadTelegramStatus = async () => {
+    try {
+      const data = await userAPI.getTelegramStatus();
+      setTelegramStatus({
+        isConnected: data.isConnected,
+        username: data.username,
+        connectedAt: data.connectedAt,
+      });
+    } catch (error: any) {
+      console.error('Failed to load Telegram status:', error);
+    }
+  };
+
+  const handleGenerateTelegramCode = async () => {
+    setTelegramLoading(true);
+    try {
+      const data = await userAPI.generateTelegramCode();
+      setTelegramLinkCode({
+        code: data.linkCode,
+        expiresAt: data.expiresAt,
+        deepLink: data.deepLink,
+      });
+      showMessage('success', 'Baglanti kodu olusturuldu! 15 dakika icinde gecerlidir.');
+    } catch (error: any) {
+      showMessage('error', error.response?.data?.message || 'Kod olusturulamadi');
+    } finally {
+      setTelegramLoading(false);
+    }
+  };
+
+  const handleDisconnectTelegram = async () => {
+    if (!confirm('Telegram baglantisinizi kesmek istediginize emin misiniz?')) return;
+
+    setTelegramLoading(true);
+    try {
+      await userAPI.disconnectTelegram();
+      setTelegramStatus({ isConnected: false });
+      setTelegramLinkCode(null);
+      showMessage('success', 'Telegram baglantisi kesildi');
+    } catch (error: any) {
+      showMessage('error', error.response?.data?.message || 'Baglanti kesilemedi');
+    } finally {
+      setTelegramLoading(false);
     }
   };
 
@@ -211,14 +271,14 @@ export default function Settings() {
             Platform Credentials
           </button>
           <button
-            onClick={() => setActiveTab('whatsapp')}
+            onClick={() => setActiveTab('telegram')}
             className={`py-4 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'whatsapp'
-                ? 'border-green-500 text-green-600'
+              activeTab === 'telegram'
+                ? 'border-blue-500 text-blue-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
-            WhatsApp Bot
+            Telegram Bot
           </button>
           <button
             onClick={() => setActiveTab('notifications')}
@@ -275,7 +335,7 @@ export default function Settings() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Phone Number (WhatsApp icin gerekli)
+                  Phone Number
                 </label>
                 <input
                   type="tel"
@@ -284,7 +344,7 @@ export default function Settings() {
                   placeholder="+90 5XX XXX XX XX"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
                 />
-                <p className="text-xs text-gray-500 mt-1">WhatsApp botunu kullanmak icin telefon numaranizi ekleyin</p>
+                <p className="text-xs text-gray-500 mt-1">Iletisim icin telefon numaranizi ekleyin</p>
               </div>
             </div>
             <button
@@ -390,47 +450,130 @@ export default function Settings() {
         </div>
       )}
 
-      {/* WhatsApp Bot Tab */}
-      {activeTab === 'whatsapp' && (
+      {/* Telegram Bot Tab */}
+      {activeTab === 'telegram' && (
         <div className="space-y-6">
           {/* Connection Status */}
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold flex items-center gap-2">
-                <svg className="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                <svg className="w-6 h-6 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                 </svg>
-                WhatsApp Bot
+                Telegram Bot
               </h2>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                profile.phoneNumber
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-yellow-100 text-yellow-800'
-              }`}>
-                {profile.phoneNumber ? 'Hazir' : 'Telefon Numarasi Gerekli'}
-              </span>
+              {telegramStatus?.isConnected ? (
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                  Bagli
+                </span>
+              ) : (
+                <span className="px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+                  Bagli Degil
+                </span>
+              )}
             </div>
 
-            {!profile.phoneNumber && (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
-                <p className="text-yellow-800">
-                  <strong>Dikkat:</strong> WhatsApp botunu kullanabilmek icin profil sekmesinden telefon numaranizi kaydetmeniz gerekmektedir.
-                </p>
-                <button
-                  onClick={() => setActiveTab('profile')}
-                  className="mt-2 text-yellow-700 underline hover:text-yellow-900"
-                >
-                  Profil ayarlarina git
-                </button>
+            {/* Connected State */}
+            {telegramStatus?.isConnected ? (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-green-800 font-medium">Telegram hesabiniz bagli!</p>
+                    {telegramStatus.username && (
+                      <p className="text-green-700 text-sm">@{telegramStatus.username}</p>
+                    )}
+                    {telegramStatus.connectedAt && (
+                      <p className="text-green-600 text-xs mt-1">
+                        Baglanti tarihi: {new Date(telegramStatus.connectedAt).toLocaleDateString('tr-TR')}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    onClick={handleDisconnectTelegram}
+                    disabled={telegramLoading}
+                    className="px-4 py-2 text-red-600 border border-red-300 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {telegramLoading ? 'Isleniyor...' : 'Baglantıyı Kes'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Not Connected - Show Link Instructions */
+              <div className="space-y-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="text-blue-800 mb-3">
+                    <strong>Hesabinizi baglamak icin:</strong>
+                  </p>
+                  <ol className="list-decimal list-inside text-blue-700 space-y-2 text-sm">
+                    <li>Asagidaki butona tiklayarak baglanti kodu olusturun</li>
+                    <li>Telegram'da @EasyStok_Bot'a gidin</li>
+                    <li>Bota <code className="bg-blue-100 px-1 rounded">/start KODUNUZ</code> yazin</li>
+                  </ol>
+                </div>
+
+                {/* Generate Code Section */}
+                <div className="border border-gray-200 rounded-lg p-4">
+                  {telegramLinkCode ? (
+                    <div className="text-center">
+                      <p className="text-gray-600 mb-2">Baglanti Kodunuz:</p>
+                      <div className="bg-gray-100 rounded-lg p-4 mb-3">
+                        <span className="text-3xl font-mono font-bold text-blue-600 tracking-widest">
+                          {telegramLinkCode.code}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-500 mb-3">
+                        Bu kod {new Date(telegramLinkCode.expiresAt).toLocaleTimeString('tr-TR')} tarihine kadar gecerlidir.
+                      </p>
+                      <div className="flex gap-3 justify-center">
+                        <a
+                          href={telegramLinkCode.deepLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 flex items-center gap-2"
+                        >
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                          </svg>
+                          Telegram'da Ac
+                        </a>
+                        <button
+                          onClick={handleGenerateTelegramCode}
+                          disabled={telegramLoading}
+                          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          Yeni Kod Olustur
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <button
+                        onClick={handleGenerateTelegramCode}
+                        disabled={telegramLoading}
+                        className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 flex items-center gap-2 mx-auto"
+                      >
+                        {telegramLoading ? (
+                          <>
+                            <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                            </svg>
+                            Olusturuluyor...
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                            </svg>
+                            Baglanti Kodu Olustur
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
-
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="font-medium text-gray-900 mb-2">Kayitli Telefon Numarasi</h3>
-              <p className="text-lg font-mono text-gray-700">
-                {profile.phoneNumber || 'Henuz eklenmedi'}
-              </p>
-            </div>
           </div>
 
           {/* How to Use */}
@@ -438,29 +581,29 @@ export default function Settings() {
             <h2 className="text-xl font-semibold mb-4">Nasil Kullanilir?</h2>
             <div className="space-y-4">
               <div className="flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold">
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
                   1
                 </div>
                 <div>
-                  <h3 className="font-medium">EasyStok WhatsApp numarasini kaydedin</h3>
-                  <p className="text-gray-600 text-sm">+90 XXX XXX XX XX numarasini telefonunuza kaydedin</p>
+                  <h3 className="font-medium">Telegram'da @EasyStokBot'u acin</h3>
+                  <p className="text-gray-600 text-sm">Yukaridaki linke tiklayarak veya Telegram'da aratarak botu bulun</p>
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold">
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
                   2
                 </div>
                 <div>
-                  <h3 className="font-medium">Profil ayarlarindan telefon numaranizi dogrulayin</h3>
-                  <p className="text-gray-600 text-sm">Sistem, WhatsApp mesajlarinizi kayitli numaranizla eslestirip hesabinizi bulur</p>
+                  <h3 className="font-medium">/start komutu ile baslayin</h3>
+                  <p className="text-gray-600 text-sm">Bot size hosgeldin mesaji gonderecek ve hesabinizi baglayacak</p>
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold">
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
                   3
                 </div>
                 <div>
-                  <h3 className="font-medium">WhatsApp'tan komut gonderin</h3>
+                  <h3 className="font-medium">Komutlari kullanmaya baslayin</h3>
                   <p className="text-gray-600 text-sm">Asagidaki komutlarla stoklarinizi yonetin</p>
                 </div>
               </div>
@@ -473,38 +616,38 @@ export default function Settings() {
             <div className="space-y-4">
               <div className="border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-sm">stok URUN-KODU</span>
+                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-sm">/stok URUN-KODU</span>
                 </div>
                 <p className="text-gray-600 text-sm">Urun stok durumunu sorgular</p>
-                <p className="text-gray-400 text-xs mt-1">Ornek: stok NIKE-001</p>
+                <p className="text-gray-400 text-xs mt-1">Ornek: /stok NIKE-001</p>
               </div>
 
               <div className="border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-sm">stok URUN-KODU +MIKTAR</span>
+                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-sm">/ekle URUN-KODU MIKTAR</span>
                 </div>
                 <p className="text-gray-600 text-sm">Stok ekler</p>
-                <p className="text-gray-400 text-xs mt-1">Ornek: stok NIKE-001 +10</p>
+                <p className="text-gray-400 text-xs mt-1">Ornek: /ekle NIKE-001 10</p>
               </div>
 
               <div className="border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-sm">stok URUN-KODU -MIKTAR</span>
+                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-sm">/dus URUN-KODU MIKTAR</span>
                 </div>
                 <p className="text-gray-600 text-sm">Stok duser</p>
-                <p className="text-gray-400 text-xs mt-1">Ornek: stok NIKE-001 -5</p>
+                <p className="text-gray-400 text-xs mt-1">Ornek: /dus NIKE-001 5</p>
               </div>
 
               <div className="border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-sm">stoklar</span>
+                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-sm">/dusukstok</span>
                 </div>
                 <p className="text-gray-600 text-sm">Dusuk stoklu urunleri listeler</p>
               </div>
 
               <div className="border border-gray-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded font-mono text-sm">yardim</span>
+                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono text-sm">/yardim</span>
                 </div>
                 <p className="text-gray-600 text-sm">Tum komutlari gosterir</p>
               </div>
@@ -514,10 +657,10 @@ export default function Settings() {
           {/* Example Conversation */}
           <div className="bg-white rounded-lg shadow p-6">
             <h2 className="text-xl font-semibold mb-4">Ornek Konusma</h2>
-            <div className="bg-gray-100 rounded-lg p-4 space-y-3">
+            <div className="bg-slate-100 rounded-lg p-4 space-y-3">
               <div className="flex justify-end">
-                <div className="bg-green-500 text-white rounded-lg px-4 py-2 max-w-xs">
-                  stok NIKE-001
+                <div className="bg-blue-500 text-white rounded-lg px-4 py-2 max-w-xs">
+                  /stok NIKE-001
                 </div>
               </div>
               <div className="flex justify-start">
@@ -529,13 +672,13 @@ export default function Settings() {
                 </div>
               </div>
               <div className="flex justify-end">
-                <div className="bg-green-500 text-white rounded-lg px-4 py-2 max-w-xs">
-                  stok NIKE-001 +15
+                <div className="bg-blue-500 text-white rounded-lg px-4 py-2 max-w-xs">
+                  /ekle NIKE-001 15
                 </div>
               </div>
               <div className="flex justify-start">
                 <div className="bg-white border border-gray-200 rounded-lg px-4 py-2 max-w-xs text-sm">
-                  <p className="text-green-600 font-medium">Stok Guncellendi!</p>
+                  <p className="text-blue-600 font-medium">Stok Guncellendi!</p>
                   <p>Nike Air Max 90</p>
                   <p>Onceki: 25</p>
                   <p>Degisim: +15</p>
@@ -568,19 +711,19 @@ export default function Settings() {
                 <div className="space-y-4">
                   <label className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
                     <div className="flex items-center gap-3">
-                      <svg className="w-6 h-6 text-green-500" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                      <svg className="w-6 h-6 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                       </svg>
                       <div>
-                        <p className="font-medium text-gray-900">WhatsApp Bildirimleri</p>
-                        <p className="text-sm text-gray-500">Stok uyarilari WhatsApp'a gonderilsin</p>
+                        <p className="font-medium text-gray-900">Telegram Bildirimleri</p>
+                        <p className="text-sm text-gray-500">Stok uyarilari Telegram'a gonderilsin</p>
                       </div>
                     </div>
                     <input
                       type="checkbox"
-                      checked={notifications.whatsAppAlertNotifications}
-                      onChange={(e) => setNotifications({ ...notifications, whatsAppAlertNotifications: e.target.checked })}
-                      className="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      checked={notifications.telegramAlertNotifications}
+                      onChange={(e) => setNotifications({ ...notifications, telegramAlertNotifications: e.target.checked })}
+                      className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     />
                   </label>
 

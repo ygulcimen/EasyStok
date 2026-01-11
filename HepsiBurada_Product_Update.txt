@@ -1,0 +1,139 @@
+Ürün Güncelleme Önemli Bilgiler
+Ürün Güncelleme İstek Tablosu:
+Özellik adı	Data tipi	Açıklama
+merchantId	string	İlgili ürünün ait olduğu merchant'ın ID'sidir.
+hbSku	string	Ürüne ait Hepsiburada stok kodudur. Güncellenemez.
+productName	string	Ürün Adının iletileceği alandır.
+productDescription	string	Ürün Açıklamasının iletileceği alandır.
+image1 - image10	string	Ürünün görsellerinin iletileceği alandır. Mevcut bir görseli değiştirmek istiyorsanız aynı URL üzerinden güncelleme yapmamalısınız. Yeni görseli yeni bir URL ile göndermelisiniz.
+video	string	Ürünün videosunun iletileceği alandır. Mevcut bir videoyu değiştirmek istiyorsanız aynı URL üzerinden güncelleme yapmamalısınız. Yeni videoyu yeni bir URL ile göndermelisiniz
+attributes	Object	Ürünün özellik değerlerinin tutulduğu alandır.
+kdv	string	Ürünün KDV'sini iletileceği alandır.
+warrantyPeriod	string	Ürünün garanti süresinin iletileceği alandır.
+desi	string	Ürünün desi bilgisinin iletileceği alandır.
+isCustomizable	string	Ürünün güncelleştirilebilir olup olmadığını belirtileceği alandır.
+barcode	string	Ürünün barkodunun iletileceği alandır.
+
+Ürün Güncelleme Cevap Data Tipi Tablosu:
+JSON
+
+{
+    "trackingId": "ed4723e3-4b3f-4afe-bdf8-c57a2fdde58b"
+}
+Özellik adı	Data Tipi	Açıklama
+success	boolean	true: İstek başarıyla tamamlandı. false: hata.
+code	integer	Başarı kodu 0 (sıfır) dır. Sıfırdan farklı olan kodlar, hata durumlarına göre iletilmiştir.
+version	integer	Versiyon bilgisi.
+message	string	Hata mesajları.
+data	[object]	Yanıt veri seti.
+trackingId	string	JSON Dosyasında yer alan ürünlerin durumunu takip etmek için kullanılması gereken takip kodudur.
+
+Ürün Güncelleme Yanıt Data Tablosu:
+Trackingid ile sorgulama sonucu yanıt data tablosudur.
+
+Hata kodu	Hata mesajı
+4000	Satıcı Bulunamadı
+4001	Hb Sku Bulunamadı
+4003	Satıcı Boş Olamaz
+4004	XXX Satıcısı için erişim reddedildi
+4005	Geçersiz json dosyası
+4006	Maksimum ürün sayısı aşıldı
+4007	Tracking id Bulunamadı
+4008	Entegratör Öğeleri Bulunamadı
+
+Ürün güncelleme servisi ile Hepsiburada sisteminde kayıtlı Merchantların listelediği ürünler için entegratör firmalar tarafından güncelleme talebi oluşturulabilecektir. Ürün bilgilerini bir json dosyasına yazdıktan sonra, o dosyayı bu istek içerisinde göndermeniz gerekmektedir. Hepsiburada tarafından zenginleştirilmiş ve düzeltilmiş ürün bilgilerinin ezilmemesi için sadece güncellenmek istenen alanların iletilmesi önemlidir.
+Json dosyası örneği: integrator-ticket-upload.json
+
+
+  {
+    "merchantId": "9b3e3fa8-cb96-4056-a83c-3192a4299f59",
+    "items": [
+       {
+         "hbSku": "SAMPLE-SKU-INT-0",
+         "productName": "Hizlimarket1",
+         "productDescription": "Duis enim duis magna ex veniam elit id Lorem cillum minim nisi id aliquip. Laboris magna id est et deserunt adipisicing tempor eu ea officia ipsum deserunt. Irure occaecat sit aliquip elit ipsum sint dolore quis est amet aute pariatur cupidatat fugiat. Cillum pariatur pariatur occaecat sint. Aliqua qui in exercitation nulla aliquip id ipsum aliquip ad ut excepteur culpa consequat aliquip. Nisi ut ex tempor enim adipisicing anim irure pariatur.\r\n",
+         "image1": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image2": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image3": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image4": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image5": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image6": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image7": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image8": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image9": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image10": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "video": "https://images.hepsiburada.net/assets/videos/ProductVideos/iPhone_14_Pro_PDP_Video_16x9__TR.mp4",
+         "attributes": {
+             "renk_variant_property": "Siyah",
+             "numara_variant_property": "44",
+             "malzeme": "Rugan"
+          }
+       },
+       {
+         "hbSku": "SAMPLE-SKU-INT-1",
+         "productName": "Hizlimarket2",
+         "productDescription": "Duis enim duis magna ex veniam elit id Lorem cillum minim nisi id aliquip. Laboris magna id est et deserunt adipisicing tempor eu ea officia ipsum deserunt. Irure occaecat sit aliquip elit ipsum sint dolore quis est amet aute pariatur cupidatat fugiat. Cillum pariatur pariatur occaecat sint. Aliqua qui in exercitation nulla aliquip id ipsum aliquip ad ut excepteur culpa consequat aliquip. Nisi ut ex tempor enim adipisicing anim irure pariatur.\r\n",
+         "image1": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image2": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image3": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image4": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image5": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image6": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image7": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image8": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image9": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "image10": "https://productimages.hepsiburada.net/s/27/552/10194862145586.jpg",
+         "video": "https://images.hepsiburada.net/assets/videos/ProductVideos/iPhone_14_Pro_PDP_Video_16x9__TR.mp4",
+         "attributes": {
+             "renk_variant_property": "Siyah",
+             "numara_variant_property": "44",
+             "malzeme": "", // Değeri silmek için boş gönderiyoruz
+             "desen": "Desenli" // Varolan bir özellik olduğu için bunun talebi oluşmayacak
+          }
+       }
+    ]
+  }
+Recent Requests
+Log in to see full request history
+Time	Status	User Agent	
+Make a request to see history.
+0 Requests This Month
+
+Query Params
+version
+int64
+Defaults to 1
+1
+Body Params
+file
+file
+required
+No file chosen
+Headers
+User-Agent
+string
+Responses
+
+200
+OK
+
+
+400
+Bad Request
+
+
+403
+Forbidden
+
+
+405
+Method Not Allowed
+
+
+409
+Conflict
+
+curl --request POST \
+     --url 'https://mpop-sit.hepsiburada.com/ticket-api/api/integrator/import?version=1' \
+     --header 'accept: application/json;charset=UTF-8' \
+     --header 'content-type: multipart/form-data'

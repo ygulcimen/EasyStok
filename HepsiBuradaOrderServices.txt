@@ -1,0 +1,503 @@
+OrderServices:
+
+Siparise Ait Detay Listeleme
+get
+https://oms-external-sit.hepsiburada.com/orders/merchantid/{merchantId}/ordernumber/{orderNumber}
+
+
+Bu servis, belirli bir sipariş numarasına ait detaylı bilgileri listelemek için kullanılır
+
+Recent Requests
+Log in to see full request history
+Time	Status	User Agent	
+Make a request to see history.
+0 Requests This Month
+
+Path Params
+merchantId
+string
+required
+Satıcının unique Id değeridir
+
+orderNumber
+string
+required
+Sipariş numarası
+
+Headers
+User-Agent
+string
+required
+İsteği yapan client'ın bilgilerini içerir
+
+Responses
+
+200
+OK
+
+Response body
+object
+createdDate
+string
+Siparişin eklenme tarihi
+
+customer
+object
+Müşteri bilgileri
+
+customerId
+string
+Müşterinin unique Id bilgisi
+
+name
+string
+Müşterinin adı ve soyadı
+
+deliveryAddress
+object
+Paketin teslim edileceği adres bilgisi
+
+address
+string
+Adres bilgileri
+
+addressId
+string
+Adresin unique Id değeri
+
+alternatePhoneNumber
+string
+Müşterinin Gsm numarası
+
+city
+string
+Adresin şehir bilgisi
+
+countryCode
+string
+Ülke kodu
+
+directions
+string
+Adrese ilişkin açıklayıcı bilgi
+
+district
+string
+Adresin mahalle/semt bilgisi
+
+email
+string
+Müşterinin mail bilgisi
+
+name
+string
+Teslim edilecek kişinin ismi
+
+phoneNumber
+string
+Müşterinin telefon numarası
+
+postalCode
+string
+Faturanın teslim edileceği adresin posta kodu bilgisi
+
+town
+string
+Adresin ilçe bilgisi
+
+invoice
+object
+Fatura bilgileri
+
+address
+object
+Faturanın teslim edileceği adres bilgisi
+
+
+address object
+taxNumber
+string
+Kurumsal müşterinin vergi numarası
+
+taxOffice
+string
+Faturanın teslim edileceği vergi dairesi adı
+
+turkishIdentityNumber
+string
+Müşterinin TCKN bilgisi
+
+items
+array of objects
+Siparişteki kalem listesi
+
+object
+barcode
+string
+Paketin teslimat numarası
+
+bnplCommissionAmount
+object
+Satıcıdan alınan BNPL işlem ücreti tutarı
+
+
+bnplCommissionAmount object
+canCreatePackage
+boolean
+Ödemenin alınıp alınmadığı bilgisi
+
+cargoCompany
+string
+Kargo firmasının isim bilgisi
+
+cargoCompanyModel
+object
+Kargo bilgisi
+
+
+cargoCompanyModel object
+commission
+object
+Kalemin komisyon bedeli
+
+
+commission object
+commissionRate
+number
+Kalemin komisyon oranı
+
+commissionType
+integer
+Satıcı komisyon servisinden alınan komisyon türü
+
+creationReason
+string
+Kalemin oluşma sebebi
+
+creditCardHolderName
+string
+Boş bir değer atar
+
+customerId
+string
+Müşterinin unique Id bilgisi
+
+customerName
+string
+Müşterinin adı ve soyadı
+
+customizedText01
+string
+Özelleştirilebilir kalemin içerik bilgisi
+
+customizedText02
+string
+Özelleştirilebilir kalemin içerik bilgisi
+
+customizedText03
+string
+Özelleştirilebilir kalemin içerik bilgisi
+
+customizedText04
+string
+Özelleştirilebilir kalemin içerik bilgisi
+
+customizedTextX
+string
+Özelleştirilebilir kalem ise "X" değilse varsayılan değer ""
+
+deliveryNote
+object
+Teslimatla ilgili müşteriden gelen açıklama
+
+
+deliveryNote object
+deliveryOptionId
+integer
+Paketin teslimat seçeneği
+
+deliveryType
+string
+Paketin teslimat türü
+
+deptorDifferenceAmount
+number
+Satıcı tarafından uygulanan indirim tutarı
+
+discountInfo
+array of objects
+İndirim bilgisi
+
+object
+campaignDiscountRate
+number
+Kampanya indirim oranı
+
+campaignId
+integer
+Kalemin kampanya unique Id değeri
+
+campaignName
+string
+Kampanya ismi
+
+campaignType
+integer
+Kampanya türü
+
+conditionOrAward
+integer
+Koşul sağlandığında kampanyanın tanımlanacağı bilgisi
+
+correlationId
+string
+Log Id
+
+discountTotal
+number
+Kampanya indirim tutarı
+
+isProtectedCampaign
+boolean
+quantity
+integer
+Kampanya uygulanacak kalemin miktarı
+
+discountToBeBilledToHB
+number
+HB’ye faturalandırılacak indirim (KDV dahil) tutarı
+
+dispatchTime
+integer
+Kargoya Teslim İçin Kalan Süre (Gün)
+
+dueDate
+string
+Tahmini kargoya veriliş tarihi (esd)
+
+hbDiscount
+object
+Kalemin birim indirim tutarı
+
+
+hbDiscount object
+id
+string
+Kalemin unique Id değeri
+
+invoice
+object
+Fatura bilgileri
+
+
+invoice object
+isCancellable
+boolean
+Kalem, oluşturuldu durumundaysa true, değilse false
+
+isCancellableByHbAdmin
+boolean
+Kalem, oluşturuldu veya kargoya verildi durumundaysa true, değilse false
+
+isCargoChangable
+boolean
+Sipariş HepsiMat ise kargo değişimine izin verilmediği bilgisi
+
+isCustomized
+boolean
+Kalemin Özelleştirilebilir olup olmadığı bilgisi
+
+isJetDelivery
+boolean
+Yarın kapında mı?
+
+isMicroExport
+boolean
+Kalemin mikro ihracat olup olmadığı bilgisi
+
+isSundayDelivery
+boolean
+Pazar günü teslimatı mı?
+
+lastStatusUpdateDate
+string
+Kalemin son statüsünün güncellendiği tarih
+
+merchantDiscount
+object
+Kalemin satıcısı tarafından uygulanan indirim tutarı bilgileri
+
+
+merchantDiscount object
+merchantId
+string
+Kalemin satıcısının unique Id değeri
+
+merchantSKU
+string
+Kalemin satıcıya ait SKU değeri
+
+name
+string
+Ürün ismi
+
+orderDate
+string
+Siparişin oluşturulma tarihi
+
+orderId
+string
+Siparişin unique Id değeri
+
+orderNumber
+string
+Kalemin sipariş numarası
+
+packageNumber
+string
+Paket numarası
+
+parentItemIndex
+integer
+Bundle bilgisi
+
+paymentTermInDays
+integer
+Satıcıya ödeme yapılacak günü belirten veri
+
+pickUpTime
+string
+Satıcının kargo firmasına teslim etmesi gereken saat aralığı
+
+productBarcode
+string
+SKU'nun EAN barcode bilgisi
+
+productImageUrlFormat
+string
+Ürün görseli
+
+properties
+array of objects
+Ürünün Hermes'teki bilgileri
+
+
+
+object
+displayName
+string
+Ürünün hermes üzerindeki ismi
+
+name
+string
+Ürünün hermes üzerindeki varyant ismi
+
+value
+string
+Ürünün hermes üzerindeki varyant değeri
+
+purchasePrice
+object
+Tedarikçiden alınan ürünün fiyatı
+
+
+purchasePrice object
+quantity
+integer
+Kalem adedi
+
+releatedLineIndexesWithCampaign
+array of strings
+Kampanya ilişkili kalemlerin index değerlerik
+
+sapNumber
+string
+SAP sisteminde takibi için kullanılan değer
+
+shippingAddress
+object
+Paketin teslimat adresi
+
+
+shippingAddress object
+sku
+string
+Kalemin sku değeri
+
+slot
+object
+Müşterinin paketi teslim almak için seçtiği saat aralığı
+
+
+slot object
+status
+string
+Kalemin durumu
+
+totalPrice
+object
+Kalemin toplam tutarı
+
+
+totalPrice object
+unitLaborCost
+object
+Birim işçilik maliyeti tutarı ( altın işçiliği )
+
+
+unitLaborCost object
+unitPrice
+object
+Kalemin birim tutarı
+
+
+unitPrice object
+vat
+number
+Kalemin kdv tutarı
+
+vatRate
+number
+Kalemin kdv oranı
+
+warehouse
+object
+Depo
+
+
+warehouse object
+orderDate
+string
+Siparişin oluşturulma tarihi
+
+orderId
+string
+Siparişin unique Id değeri
+
+orderNote
+object
+Teslimatla ilgili müşteriden gelen açıklama
+
+tags
+array of strings
+Notun etiketi
+
+value
+string
+Teslimatla ilgili müşteriden gelen açıklama
+
+orderNumber
+string
+Sipariş numarası
+
+paymentStatus
+string
+Siparişin ödeme durumu
+
+curl --request GET \
+     --url https://oms-external-sit.hepsiburada.com/orders/merchantid/merchantId/ordernumber/orderNumber \
+     --header 'accept: application/json'
+	 
+	 
+	 
+	 

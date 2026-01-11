@@ -116,7 +116,7 @@ public class UserService : IUserService
 
     public async Task<bool> UpdateNotificationPreferencesAsync(
         int userId,
-        bool whatsAppAlerts,
+        bool telegramAlerts,
         bool emailAlerts,
         bool criticalAlerts,
         bool warningAlerts,
@@ -128,7 +128,7 @@ public class UserService : IUserService
             return false;
         }
 
-        user.WhatsAppAlertNotifications = whatsAppAlerts;
+        user.TelegramAlertNotifications = telegramAlerts;
         user.EmailAlertNotifications = emailAlerts;
         user.NotifyCriticalAlerts = criticalAlerts;
         user.NotifyWarningAlerts = warningAlerts;
@@ -137,5 +137,32 @@ public class UserService : IUserService
 
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    public async Task SetTelegramLinkCodeAsync(int userId, string code, DateTime expiry)
+    {
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return;
+
+        user.TelegramLinkCode = code;
+        user.TelegramLinkCodeExpiry = expiry;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DisconnectTelegramAsync(int userId)
+    {
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return;
+
+        user.TelegramChatId = null;
+        user.TelegramUsername = null;
+        user.TelegramConnectedAt = null;
+        user.TelegramLinkCode = null;
+        user.TelegramLinkCodeExpiry = null;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
     }
 }
